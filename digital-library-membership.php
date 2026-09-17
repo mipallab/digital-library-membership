@@ -41,9 +41,9 @@ define( 'DLM_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DLM_URL', plugin_dir_url( __FILE__ ) );
 
 // Setup uploads path for protected documents
-$dlm_upload_dir = wp_upload_dir();
-define( 'DLM_PROTECTED_DIR', $dlm_upload_dir['basedir'] . '/dlm-protected-books' );
-define( 'DLM_PROTECTED_URL', $dlm_upload_dir['baseurl'] . '/dlm-protected-books' );
+$digital_library_membership_upload_dir = wp_upload_dir();
+define( 'DLM_PROTECTED_DIR', $digital_library_membership_upload_dir['basedir'] . '/dlm-protected-books' );
+define( 'DLM_PROTECTED_URL', $digital_library_membership_upload_dir['baseurl'] . '/dlm-protected-books' );
 
 /**
  * Register Autoloader for namespaces (PSR-4-like loading for includes & widgets)
@@ -68,6 +68,9 @@ spl_autoload_register( function ( $class ) {
 		$file_path = DLM_PATH . 'includes/widgets/' . $file_name;
 	}
 	if ( ! file_exists( $file_path ) ) {
+		$file_path = DLM_PATH . 'includes/blocks/' . $file_name;
+	}
+	if ( ! file_exists( $file_path ) ) {
 		$file_path = DLM_PATH . 'public/' . $file_name;
 	}
 
@@ -79,7 +82,7 @@ spl_autoload_register( function ( $class ) {
 /**
  * The code that runs during plugin activation.
  */
-function dlm_activate_digital_library_membership() {
+function digital_library_membership_activate() {
 	require_once DLM_PATH . 'includes/class-dlm-activator.php';
 	DLM_Activator::activate();
 
@@ -102,13 +105,13 @@ function dlm_activate_digital_library_membership() {
 /**
  * The code that runs during plugin deactivation.
  */
-function dlm_deactivate_digital_library_membership() {
+function digital_library_membership_deactivate() {
 	require_once DLM_PATH . 'includes/class-dlm-deactivator.php';
 	DLM_Deactivator::deactivate();
 }
 
-register_activation_hook( __FILE__, 'dlm_activate_digital_library_membership' );
-register_deactivation_hook( __FILE__, 'dlm_deactivate_digital_library_membership' );
+register_activation_hook( __FILE__, 'digital_library_membership_activate' );
+register_deactivation_hook( __FILE__, 'digital_library_membership_deactivate' );
 
 /**
  * Initialize Composer Autoloader if available
@@ -120,14 +123,19 @@ if ( file_exists( DLM_PATH . 'vendor/autoload.php' ) ) {
 /**
  * Begins execution of the plugin.
  */
-function dlm_run_digital_library_membership() {
+function digital_library_membership_run() {
 	// Instantiate core plugin class
 	$plugin = new DLM();
+	$GLOBALS['digital_library_membership'] = $plugin;
+	$GLOBALS['dlm'] = $plugin; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Backwards compatibility for existing extensions/blocks.
 	$plugin->run();
 
 	// Instantiate header navigation widget manager
 	$header_nav = new DLM_Header_Nav();
 	$header_nav->init();
+
+	// Instantiate Bridgeway Gutenberg Blocks Engine
+	require_once DLM_PATH . 'includes/blocks/class-dlm-gutenberg-blocks.php';
 
 	// Initialize GitHub update checker
 	$github_token = defined( 'DLM_GITHUB_TOKEN' ) ? DLM_GITHUB_TOKEN : get_option( 'dlm_github_token', '' );
@@ -138,4 +146,4 @@ function dlm_run_digital_library_membership() {
 		$github_token
 	);
 }
-dlm_run_digital_library_membership();
+digital_library_membership_run();

@@ -138,7 +138,7 @@ class DLM_Widget_Contact_Section extends \Elementor\Widget_Base {
 			array(
 				'label'   => esc_html__( 'Primary Accent Color', 'digital-library-membership' ),
 				'type'    => \Elementor\Controls_Manager::COLOR,
-				'default' => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 			)
 		);
 
@@ -154,7 +154,7 @@ class DLM_Widget_Contact_Section extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 	}
 
-	public static function render_contact_html( $section_tag = 'GET IN TOUCH', $section_title = 'Have Questions? Contact Us', $section_desc = 'Reach out to our author team or customer support. We respond within 24 hours.', $email = 'support@bridgeway36.com', $phone = '+1 (800) 555-0199', $location = 'New York & Global Headquarters', $form_title = 'Send Us a Message', $bg_color = '#ffffff', $primary_color = '#855300', $text_color = '#1a1c1c' ) {
+	public static function render_contact_html( $section_tag = 'GET IN TOUCH', $section_title = 'Have Questions? Contact Us', $section_desc = 'Reach out to our author team or customer support. We respond within 24 hours.', $email = 'support@bridgeway36.com', $phone = '+1 (800) 555-0199', $location = 'New York & Global Headquarters', $form_title = 'Send Us a Message', $bg_color = '#ffffff', $primary_color = '', $text_color = '#1a1c1c' ) {
 		DLM_Home_Widgets::render_contact_html( $section_tag, $section_title, $section_desc, $email, $phone, $location, $form_title, $bg_color, $primary_color, $text_color );
 	}
 
@@ -168,7 +168,7 @@ class DLM_Widget_Contact_Section extends \Elementor\Widget_Base {
 		$location      = ! empty( $settings['location_text'] ) ? $settings['location_text'] : '';
 		$form_title    = ! empty( $settings['form_title'] ) ? $settings['form_title'] : esc_html__( 'Send Us a Message', 'digital-library-membership' );
 		$bg_color      = ! empty( $settings['bg_color'] ) ? $settings['bg_color'] : '#ffffff';
-		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : '#855300';
+		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text_color    = ! empty( $settings['text_color'] ) ? $settings['text_color'] : '#1a1c1c';
 
 		self::render_contact_html( $section_tag, $section_title, $section_desc, $email, $phone, $location, $form_title, $bg_color, $primary_color, $text_color );

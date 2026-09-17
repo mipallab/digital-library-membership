@@ -448,6 +448,7 @@ $avatar_url = get_avatar_url( $current_wp_user->ID );
 										data-featured-order="<?php echo esc_attr( $featured_order ); ?>"
 										data-file-name="<?php echo esc_attr( ! empty( $bk->file_path ) ? basename( $bk->file_path ) : '' ); ?>"
 										data-has-file="<?php echo ( ! empty( $bk->file_path ) && file_exists( $bk->file_path ) ) ? '1' : '0'; ?>"
+										data-allow-preview="<?php echo ! empty( $bk->allow_preview ) ? '1' : '0'; ?>"
 									>
 										<td class="px-8 py-4">
 											<div class="w-14 h-20 rounded-lg shadow-md overflow-hidden bg-surface-variant shrink-0">
@@ -1330,6 +1331,10 @@ $avatar_url = get_avatar_url( $current_wp_user->ID );
 						<i class="fa-solid fa-database"></i>
 						<span><?php esc_html_e( 'Demo Data', 'digital-library-membership' ); ?></span>
 					</button>
+					<button type="button" onclick="switchSettingsTab('styling')" id="tab-settings-styling" class="w-full text-left px-5 py-3 rounded-xl font-bold text-sm text-secondary hover:bg-surface-container-low transition-all flex items-center gap-3">
+						<i class="fa-solid fa-palette"></i>
+						<span><?php esc_html_e( 'Global Styling & Typography', 'digital-library-membership' ); ?></span>
+					</button>
 				</div>
 
 				<!-- Settings Forms container -->
@@ -1977,6 +1982,349 @@ $avatar_url = get_avatar_url( $current_wp_user->ID );
 							</div>
 						</div>
 
+						<!-- Global Styling & Typography Panel -->
+						<div id="panel-settings-styling" class="space-y-6 hidden">
+							<div class="border-b border-outline-variant/10 pb-4">
+								<h3 class="text-lg font-bold text-on-surface"><?php esc_html_e( 'Global Styling, Brand Colors & Typography', 'digital-library-membership' ); ?></h3>
+								<p class="text-xs text-secondary mt-1"><?php esc_html_e( 'Control platform-wide palette, typography hierarchy, and button styling. Changes cascade gracefully across frontend blocks and library admin interface.', 'digital-library-membership' ); ?></p>
+							</div>
+
+							<!-- Priority Hierarchy Info Callout -->
+							<div class="bg-gradient-to-r from-blue-50 to-indigo-50/50 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
+								<div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm shrink-0 shadow-sm mt-0.5">
+									<i class="fa-solid fa-layer-group"></i>
+								</div>
+								<div class="text-xs space-y-1">
+									<p class="font-bold text-blue-900 uppercase tracking-wide text-[11px]"><?php esc_html_e( 'Style Priority Cascade (Hierarchy Rule)', 'digital-library-membership' ); ?></p>
+									<p class="text-blue-950/80 leading-relaxed">
+										<strong>1st Priority (Highest):</strong> Individual Gutenberg Block & Book specific custom colors/styles.<br>
+										<strong>2nd Priority (Global):</strong> These Global Styling settings below.<br>
+										<strong>3rd Priority (Fallback):</strong> Original default theme and mockup colors.
+									</p>
+								</div>
+							</div>
+
+							<!-- Brand Colors Palette Grid -->
+							<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-sm">
+								<h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+									<i class="fa-solid fa-droplet text-primary"></i> <?php esc_html_e( 'Brand Color Palette', 'digital-library-membership' ); ?>
+								</h4>
+								<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Primary Navy', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_primary" value="<?php echo esc_attr( get_option( 'dlm_color_primary', '#0b3a63' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_primary_text" value="<?php echo esc_attr( get_option( 'dlm_color_primary', '#0b3a63' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Secondary Navy', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_secondary" value="<?php echo esc_attr( get_option( 'dlm_color_secondary', '#123b5b' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_secondary_text" value="<?php echo esc_attr( get_option( 'dlm_color_secondary', '#123b5b' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Gold / Accent', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_accent" value="<?php echo esc_attr( get_option( 'dlm_color_accent', '#b28a49' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_accent_text" value="<?php echo esc_attr( get_option( 'dlm_color_accent', '#b28a49' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Ink / Dark Text', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_ink" value="<?php echo esc_attr( get_option( 'dlm_color_ink', '#163d61' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_ink_text" value="<?php echo esc_attr( get_option( 'dlm_color_ink', '#163d61' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Warm Cream BG', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_cream" value="<?php echo esc_attr( get_option( 'dlm_color_cream', '#fbf8f2' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_cream_text" value="<?php echo esc_attr( get_option( 'dlm_color_cream', '#fbf8f2' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Mist Cool BG', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_mist" value="<?php echo esc_attr( get_option( 'dlm_color_mist', '#eef4f6' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_mist_text" value="<?php echo esc_attr( get_option( 'dlm_color_mist', '#eef4f6' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Line / Border', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_line" value="<?php echo esc_attr( get_option( 'dlm_color_line', '#dbe5ea' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_line_text" value="<?php echo esc_attr( get_option( 'dlm_color_line', '#dbe5ea' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1.5 p-3 rounded-xl bg-surface-container-low/50 border border-outline-variant/20">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Canvas Background', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_color_bg" value="<?php echo esc_attr( get_option( 'dlm_color_bg', '#ffffff' ) ); ?>" class="w-9 h-9 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_color_bg_text" value="<?php echo esc_attr( get_option( 'dlm_color_bg', '#ffffff' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Typography Font Family Presets -->
+							<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-sm">
+								<h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+									<i class="fa-solid fa-font text-primary"></i> <?php esc_html_e( 'Global Font Families', 'digital-library-membership' ); ?>
+								</h4>
+								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+									<div class="space-y-1.5">
+										<label class="text-xs font-bold text-on-surface-variant uppercase"><?php esc_html_e( 'Heading Font Family (H1 - H6)', 'digital-library-membership' ); ?></label>
+										<?php $current_heading_font = get_option( 'dlm_font_family_heading', 'Georgia, serif' ); ?>
+										<select name="dlm_font_family_heading" class="w-full px-4 py-2.5 rounded-xl border border-outline-variant/30 focus:border-primary focus:ring-0 text-sm bg-white">
+											<option value="Georgia, serif" <?php selected( $current_heading_font, 'Georgia, serif' ); ?>>Georgia, serif (Bridgeway Default)</option>
+											<option value="Inter, Arial, sans-serif" <?php selected( $current_heading_font, 'Inter, Arial, sans-serif' ); ?>>Inter, sans-serif</option>
+											<option value="'Playfair Display', serif" <?php selected( $current_heading_font, "'Playfair Display', serif" ); ?>>Playfair Display, serif</option>
+											<option value="'Merriweather', serif" <?php selected( $current_heading_font, "'Merriweather', serif" ); ?>>Merriweather, serif</option>
+											<option value="'Outfit', sans-serif" <?php selected( $current_heading_font, "'Outfit', sans-serif" ); ?>>Outfit, sans-serif</option>
+											<option value="'Roboto', sans-serif" <?php selected( $current_heading_font, "'Roboto', sans-serif" ); ?>>Roboto, sans-serif</option>
+										</select>
+									</div>
+									<div class="space-y-1.5">
+										<label class="text-xs font-bold text-on-surface-variant uppercase"><?php esc_html_e( 'Body / Paragraph Font Family', 'digital-library-membership' ); ?></label>
+										<?php $current_body_font = get_option( 'dlm_font_family_body', 'Inter, Arial, sans-serif' ); ?>
+										<select name="dlm_font_family_body" class="w-full px-4 py-2.5 rounded-xl border border-outline-variant/30 focus:border-primary focus:ring-0 text-sm bg-white">
+											<option value="Inter, Arial, sans-serif" <?php selected( $current_body_font, 'Inter, Arial, sans-serif' ); ?>>Inter, Arial, sans-serif (Bridgeway Default)</option>
+											<option value="'Roboto', sans-serif" <?php selected( $current_body_font, "'Roboto', sans-serif" ); ?>>Roboto, sans-serif</option>
+											<option value="'Open Sans', sans-serif" <?php selected( $current_body_font, "'Open Sans', sans-serif" ); ?>>Open Sans, sans-serif</option>
+											<option value="Georgia, serif" <?php selected( $current_body_font, 'Georgia, serif' ); ?>>Georgia, serif</option>
+											<option value="'Lato', sans-serif" <?php selected( $current_body_font, "'Lato', sans-serif" ); ?>>Lato, sans-serif</option>
+										</select>
+									</div>
+								</div>
+							</div>
+
+							<!-- Headings (H1 - H6) Configuration Grid -->
+							<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-sm">
+								<h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+									<i class="fa-solid fa-heading text-primary"></i> <?php esc_html_e( 'Headings Hierarchy (H1 - H6)', 'digital-library-membership' ); ?>
+								</h4>
+								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+									<?php
+									$headings_config = array(
+										'h1' => array( 'label' => 'H1 (Main Hero Title)', 'def_size' => '62px', 'def_color' => '#092f56' ),
+										'h2' => array( 'label' => 'H2 (Section Titles)', 'def_size' => '44px', 'def_color' => '#0a365f' ),
+										'h3' => array( 'label' => 'H3 (Card Book Titles)', 'def_size' => '21px', 'def_color' => '#0a365f' ),
+										'h4' => array( 'label' => 'H4 (Feature Block Titles)', 'def_size' => '16px', 'def_color' => '#0e3d64' ),
+										'h5' => array( 'label' => 'H5 (Sub-headers)', 'def_size' => '14px', 'def_color' => '#0e3d64' ),
+										'h6' => array( 'label' => 'H6 (Micro Headers)', 'def_size' => '12px', 'def_color' => '#0e3d64' ),
+									);
+									foreach ( $headings_config as $tag => $conf ) :
+										$size_val  = get_option( "dlm_{$tag}_size", $conf['def_size'] );
+										$color_val = get_option( "dlm_{$tag}_color", $conf['def_color'] );
+									?>
+										<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+											<div class="flex justify-between items-center">
+												<span class="text-xs font-bold text-primary uppercase"><?php echo esc_html( $tag ); ?></span>
+												<span class="text-[10px] text-secondary"><?php echo esc_html( $conf['label'] ); ?></span>
+											</div>
+											<div class="grid grid-cols-2 gap-2">
+												<div>
+													<label class="text-[10px] text-secondary font-semibold uppercase block">Size</label>
+													<input type="text" name="dlm_<?php echo esc_attr( $tag ); ?>_size" value="<?php echo esc_attr( $size_val ); ?>" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-outline-variant/30 bg-white">
+												</div>
+												<div>
+													<label class="text-[10px] text-secondary font-semibold uppercase block">Color</label>
+													<div class="flex items-center gap-1.5">
+														<input type="color" name="dlm_<?php echo esc_attr( $tag ); ?>_color" value="<?php echo esc_attr( $color_val ); ?>" class="w-7 h-7 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white shrink-0">
+														<input type="text" value="<?php echo esc_attr( $color_val ); ?>" class="w-full text-[11px] font-mono px-1.5 py-1.5 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+													</div>
+												</div>
+											</div>
+										</div>
+									<?php endforeach; ?>
+								</div>
+							</div>
+
+							<!-- Paragraph & Links Settings -->
+							<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-sm">
+								<h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+									<i class="fa-solid fa-paragraph text-primary"></i> <?php esc_html_e( 'Paragraph & Hyperlinks', 'digital-library-membership' ); ?>
+								</h4>
+								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+									<div class="space-y-1">
+										<label class="text-xs font-bold text-on-surface-variant uppercase">Paragraph Color</label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_paragraph_color" value="<?php echo esc_attr( get_option( 'dlm_paragraph_color', '#163d61' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											<input type="text" value="<?php echo esc_attr( get_option( 'dlm_paragraph_color', '#163d61' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1">
+										<label class="text-xs font-bold text-on-surface-variant uppercase">Paragraph Size</label>
+										<input type="text" name="dlm_paragraph_size" value="<?php echo esc_attr( get_option( 'dlm_paragraph_size', '18px' ) ); ?>" class="w-full text-xs px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" placeholder="18px">
+									</div>
+									<div class="space-y-1">
+										<label class="text-xs font-bold text-on-surface-variant uppercase">Link Color</label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_link_color" value="<?php echo esc_attr( get_option( 'dlm_link_color', '#0a4d7d' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											<input type="text" value="<?php echo esc_attr( get_option( 'dlm_link_color', '#0a4d7d' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+									<div class="space-y-1">
+										<label class="text-xs font-bold text-on-surface-variant uppercase">Link Hover Color</label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_link_hover_color" value="<?php echo esc_attr( get_option( 'dlm_link_hover_color', '#b28a49' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											<input type="text" value="<?php echo esc_attr( get_option( 'dlm_link_hover_color', '#b28a49' ) ); ?>" class="w-full text-xs font-mono px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Buttons Styling Grid -->
+							<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-sm">
+								<h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+									<i class="fa-solid fa-rectangle-ad text-primary"></i> <?php esc_html_e( 'Button Styles & Radii', 'digital-library-membership' ); ?>
+								</h4>
+								<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+									<!-- Primary Button -->
+									<div class="p-4 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-3">
+										<p class="text-xs font-bold text-on-surface uppercase"><?php esc_html_e( 'Primary Button', 'digital-library-membership' ); ?></p>
+										<div class="space-y-2">
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Background</label>
+												<input type="color" name="dlm_btn_primary_bg" value="<?php echo esc_attr( get_option( 'dlm_btn_primary_bg', '#0b3a63' ) ); ?>" class="w-full h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											</div>
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Text Color</label>
+												<input type="color" name="dlm_btn_primary_text" value="<?php echo esc_attr( get_option( 'dlm_btn_primary_text', '#ffffff' ) ); ?>" class="w-full h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											</div>
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Border Radius</label>
+												<input type="text" name="dlm_btn_primary_radius" value="<?php echo esc_attr( get_option( 'dlm_btn_primary_radius', '28px' ) ); ?>" class="w-full text-xs px-3 py-1.5 rounded-lg border border-outline-variant/30 bg-white" placeholder="28px">
+											</div>
+										</div>
+									</div>
+
+									<!-- Secondary Button -->
+									<div class="p-4 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-3">
+										<p class="text-xs font-bold text-on-surface uppercase"><?php esc_html_e( 'Secondary Outline Button', 'digital-library-membership' ); ?></p>
+										<div class="space-y-2">
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Border Color</label>
+												<input type="color" name="dlm_btn_secondary_border" value="<?php echo esc_attr( get_option( 'dlm_btn_secondary_border', '#0b3a63' ) ); ?>" class="w-full h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											</div>
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Text Color</label>
+												<input type="color" name="dlm_btn_secondary_text" value="<?php echo esc_attr( get_option( 'dlm_btn_secondary_text', '#0b3a63' ) ); ?>" class="w-full h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											</div>
+										</div>
+									</div>
+
+									<!-- Gold / Accent CTA Button -->
+									<div class="p-4 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-3">
+										<p class="text-xs font-bold text-on-surface uppercase"><?php esc_html_e( 'Gold / eLibrary Button', 'digital-library-membership' ); ?></p>
+										<div class="space-y-2">
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Background</label>
+												<input type="color" name="dlm_btn_gold_bg" value="<?php echo esc_attr( get_option( 'dlm_btn_gold_bg', '#b28a49' ) ); ?>" class="w-full h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											</div>
+											<div>
+												<label class="text-[10px] text-secondary font-semibold uppercase block">Text Color</label>
+												<input type="color" name="dlm_btn_gold_text" value="<?php echo esc_attr( get_option( 'dlm_btn_gold_text', '#ffffff' ) ); ?>" class="w-full h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white">
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Library Catalog & Book Cards Global Styling -->
+							<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 space-y-4 shadow-sm">
+								<div class="flex items-center justify-between">
+									<h4 class="text-xs font-bold text-on-surface uppercase tracking-wider flex items-center gap-2">
+										<i class="fa-solid fa-book-open-reader text-primary"></i> <?php esc_html_e( 'Library Catalog & Book Cards Global Styling', 'digital-library-membership' ); ?>
+									</h4>
+									<span class="text-[11px] font-semibold text-secondary bg-surface-container-high px-2.5 py-1 rounded-full">Global Sync</span>
+								</div>
+								<p class="text-xs text-secondary leading-relaxed">
+									<?php esc_html_e( 'Control the visual design of book cards, catalog filters, and interactive book components across the Gutenberg blocks, FSE templates, and shortcodes.', 'digital-library-membership' ); ?>
+								</p>
+
+								<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+									<!-- Card Background -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Card Background', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_card_bg" value="<?php echo esc_attr( get_option( 'dlm_lib_card_bg', '#ffffff' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_lib_card_bg_text" value="<?php echo esc_attr( get_option( 'dlm_lib_card_bg', '#ffffff' ) ); ?>" class="w-full text-xs font-mono px-2.5 py-1.5 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+
+									<!-- Card Border Color -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Card Border Color', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_card_border" value="<?php echo esc_attr( get_option( 'dlm_lib_card_border', '#dbe5ea' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_lib_card_border_text" value="<?php echo esc_attr( get_option( 'dlm_lib_card_border', '#dbe5ea' ) ); ?>" class="w-full text-xs font-mono px-2.5 py-1.5 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+
+									<!-- Card Corner Radius -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Card Corner Radius', 'digital-library-membership' ); ?></label>
+										<input type="text" name="dlm_lib_card_radius" value="<?php echo esc_attr( get_option( 'dlm_lib_card_radius', '16px' ) ); ?>" class="w-full text-xs px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" placeholder="16px">
+									</div>
+
+									<!-- Book Cover Height -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Book Cover Height', 'digital-library-membership' ); ?></label>
+										<input type="text" name="dlm_lib_cover_height" value="<?php echo esc_attr( get_option( 'dlm_lib_cover_height', '300px' ) ); ?>" class="w-full text-xs px-3 py-2 rounded-lg border border-outline-variant/30 bg-white" placeholder="300px">
+									</div>
+
+									<!-- Book Title Color & Size -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Book Title Color & Size', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_title_color" value="<?php echo esc_attr( get_option( 'dlm_lib_title_color', '#0a365f' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_lib_title_size" value="<?php echo esc_attr( get_option( 'dlm_lib_title_size', '18px' ) ); ?>" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-outline-variant/30 bg-white" placeholder="18px">
+										</div>
+									</div>
+
+									<!-- Author Text Color -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Author Text Color', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_author_color" value="<?php echo esc_attr( get_option( 'dlm_lib_author_color', '#50677a' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" oninput="this.nextElementSibling.value = this.value">
+											<input type="text" name="dlm_lib_author_color_text" value="<?php echo esc_attr( get_option( 'dlm_lib_author_color', '#50677a' ) ); ?>" class="w-full text-xs font-mono px-2.5 py-1.5 rounded-lg border border-outline-variant/30 bg-white" onchange="this.previousElementSibling.value = this.value">
+										</div>
+									</div>
+
+									<!-- Category Badge (BG & Text) -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Badge BG & Text', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_badge_bg" value="<?php echo esc_attr( get_option( 'dlm_lib_badge_bg', '#b28a49' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" title="Badge Background">
+											<input type="color" name="dlm_lib_badge_text" value="<?php echo esc_attr( get_option( 'dlm_lib_badge_text', '#ffffff' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" title="Badge Text Color">
+										</div>
+									</div>
+
+									<!-- Card Action Button (BG & Text) -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Card Action Button (BG/Text)', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_btn_bg" value="<?php echo esc_attr( get_option( 'dlm_lib_btn_bg', '#0b3a63' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" title="Button Background">
+											<input type="color" name="dlm_lib_btn_text" value="<?php echo esc_attr( get_option( 'dlm_lib_btn_text', '#ffffff' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" title="Button Text Color">
+										</div>
+									</div>
+
+									<!-- Catalog Filter Pill (BG & Border) -->
+									<div class="p-3.5 rounded-xl bg-surface-container-low/40 border border-outline-variant/20 space-y-2">
+										<label class="text-[11px] font-bold text-secondary uppercase block"><?php esc_html_e( 'Filter Bar Pill (BG & Border)', 'digital-library-membership' ); ?></label>
+										<div class="flex items-center gap-2">
+											<input type="color" name="dlm_lib_filter_bg" value="<?php echo esc_attr( get_option( 'dlm_lib_filter_bg', '#f3f3f3' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" title="Filter Pill BG">
+											<input type="color" name="dlm_lib_filter_border" value="<?php echo esc_attr( get_option( 'dlm_lib_filter_border', '#d5c4b2' ) ); ?>" class="w-8 h-8 rounded-lg border border-outline-variant/30 cursor-pointer p-0.5 bg-white" title="Filter Pill Border">
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
 						<!-- Setup Flow Relaunch Tool -->
 						<div class="mt-8 pt-6 border-t border-outline-variant/10">
 							<h3 class="text-sm font-bold text-on-surface uppercase tracking-wider mb-2">Setup Flow Wizard</h3>
@@ -2189,6 +2537,25 @@ $avatar_url = get_avatar_url( $current_wp_user->ID );
 								<input name="featured_order" id="add-book-featured-order" class="w-full px-4 py-2 rounded-xl border border-outline-variant/30 focus:border-primary focus:ring-0 text-xs bg-white" placeholder="0" type="number" min="0" value="0">
 								<p class="text-[10px] text-secondary">Lower numbers appear first in the slider (0 = Highest priority).</p>
 							</div>
+						</div>
+					</div>
+
+					<!-- Guest Preview Checkbox Section -->
+					<div class="pt-3 border-t border-outline-variant/10 space-y-2 bg-blue-50/50 p-4 rounded-2xl border border-blue-200/50">
+						<div class="flex items-center justify-between">
+							<div class="flex items-center gap-2.5">
+								<div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-800 shrink-0">
+									<i class="fa-solid fa-eye text-sm"></i>
+								</div>
+								<div>
+									<label for="add-book-allow-preview" class="text-xs font-bold text-on-surface cursor-pointer">Allow Guest Preview</label>
+									<p class="text-[10px] text-secondary">Show in "A Preview of What's Inside" landing block and allow visitors to preview online.</p>
+								</div>
+							</div>
+							<label class="relative inline-flex items-center cursor-pointer">
+								<input type="checkbox" name="allow_preview" id="add-book-allow-preview" value="1" class="sr-only peer">
+								<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+							</label>
 						</div>
 					</div>
 
@@ -2412,6 +2779,25 @@ $avatar_url = get_avatar_url( $current_wp_user->ID );
 								<input name="featured_order" id="edit-book-featured-order" class="w-full px-4 py-2 rounded-xl border border-outline-variant/30 focus:border-primary focus:ring-0 text-xs bg-white" placeholder="0" type="number" min="0" value="0">
 								<p class="text-[10px] text-secondary">Lower numbers appear first in the slider (0 = Highest priority).</p>
 							</div>
+						</div>
+					</div>
+
+					<!-- Guest Preview Checkbox Section -->
+					<div class="pt-3 border-t border-outline-variant/10 space-y-2 bg-blue-50/50 p-4 rounded-2xl border border-blue-200/50">
+						<div class="flex items-center justify-between">
+							<div class="flex items-center gap-2.5">
+								<div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-800 shrink-0">
+									<i class="fa-solid fa-eye text-sm"></i>
+								</div>
+								<div>
+									<label for="edit-book-allow-preview" class="text-xs font-bold text-on-surface cursor-pointer">Allow Guest Preview</label>
+									<p class="text-[10px] text-secondary">Show in "A Preview of What's Inside" landing block and allow visitors to preview online.</p>
+								</div>
+							</div>
+							<label class="relative inline-flex items-center cursor-pointer">
+								<input type="checkbox" name="allow_preview" id="edit-book-allow-preview" value="1" class="sr-only peer">
+								<div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+							</label>
 						</div>
 					</div>
 

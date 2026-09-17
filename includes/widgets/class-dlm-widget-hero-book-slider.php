@@ -534,7 +534,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Primary Accent Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 			)
 		);
 
@@ -564,7 +564,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Subtitle Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-hero-subtitle' => 'color: {{VALUE}};',
 				),
@@ -671,7 +671,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Arrow Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-swiper-nav-btn' => 'color: {{VALUE}};',
 				),
@@ -728,7 +728,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Background Color (Hover)', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-swiper-nav-btn:hover' => 'background-color: {{VALUE}};',
 				),
@@ -740,7 +740,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Border Color (Hover)', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-swiper-nav-btn:hover' => 'border-color: {{VALUE}};',
 				),
@@ -772,7 +772,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Dots Inactive Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .swiper-pagination-bullet' => 'background-color: {{VALUE}};',
 				),
@@ -784,7 +784,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Dots Active Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .swiper-pagination-bullet-active' => 'background-color: {{VALUE}};',
 				),
@@ -818,7 +818,7 @@ class DLM_Widget_Hero_Book_Slider extends \Elementor\Widget_Base {
 		$settings       = $this->get_settings_for_display();
 		$source         = ! empty( $settings['source'] ) ? $settings['source'] : 'dynamic';
 		$bg_color       = ! empty( $settings['bg_color'] ) ? esc_attr( $settings['bg_color'] ) : 'rgba(133, 83, 0, 0.08)';
-		$primary_color  = ! empty( $settings['primary_color'] ) ? esc_attr( $settings['primary_color'] ) : '#855300';
+		$primary_color  = ! empty( $settings['primary_color'] ) ? esc_attr( $settings['primary_color'] ) : get_option( 'dlm_color_primary', '#0b3a63' );
 		$title_color    = ! empty( $settings['title_color'] ) ? esc_attr( $settings['title_color'] ) : '#1a1c1c';
 		$desc_color     = ! empty( $settings['desc_color'] ) ? esc_attr( $settings['desc_color'] ) : 'rgba(26, 28, 28, 0.82)';
 

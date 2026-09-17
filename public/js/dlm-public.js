@@ -567,7 +567,9 @@ jQuery(document).ready(function($) {
             }).join('');
 
             $grid.html(html);
-            initDlmCountdowns();
+            if (typeof window.initDlmCountdowns === 'function') {
+                window.initDlmCountdowns();
+            }
 
             if (libState.visibleCount >= total) {
                 $loadMore.addClass('hidden');

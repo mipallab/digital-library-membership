@@ -608,7 +608,7 @@ class DLM_Widget_Review_Switcher extends \Elementor\Widget_Base {
 			array(
 				'label'   => esc_html__( 'Primary Accent Color', 'digital-library-membership' ),
 				'type'    => \Elementor\Controls_Manager::COLOR,
-				'default' => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 			)
 		);
 
@@ -642,7 +642,7 @@ class DLM_Widget_Review_Switcher extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 	}
 
-	public static function render_review_switcher_html( $section_tag = 'COMMUNITY TESTIMONIALS', $section_title = 'What Readers Say About Our Library', $video_items = array(), $text_items = array(), $google_score = '4.9 ★★★★★', $google_subtext = 'Based on 1,280+ Verified Google Reviews', $primary_color = '#855300', $text_color = '#1a1c1c', $extra = array() ) {
+	public static function render_review_switcher_html( $section_tag = 'COMMUNITY TESTIMONIALS', $section_title = 'What Readers Say About Our Library', $video_items = array(), $text_items = array(), $google_score = '4.9 ★★★★★', $google_subtext = 'Based on 1,280+ Verified Google Reviews', $primary_color = '', $text_color = '#1a1c1c', $extra = array() ) {
 		DLM_Home_Widgets::render_review_switcher_html( $section_tag, $section_title, $video_items, $text_items, $google_score, $google_subtext, $primary_color, $text_color, $extra );
 	}
 
@@ -655,7 +655,7 @@ class DLM_Widget_Review_Switcher extends \Elementor\Widget_Base {
 		$text_items    = ! empty( $settings['text_items'] ) ? $settings['text_items'] : array();
 		$google_score  = ! empty( $settings['google_score'] ) ? $settings['google_score'] : '4.9 ★★★★★';
 		$google_sub    = ! empty( $settings['google_subtext'] ) ? $settings['google_subtext'] : 'Based on 1,280+ Verified Google Reviews';
-		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : '#855300';
+		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text_color    = ! empty( $settings['text_color'] ) ? $settings['text_color'] : '#1a1c1c';
 
 		$extra = array(

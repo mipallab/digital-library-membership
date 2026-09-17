@@ -91,16 +91,16 @@ class DLM_DB {
 		}
 
 		if ( ! in_array( 'is_featured', $columns, true ) ) {
-			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN is_featured tinyint(1) DEFAULT 0", $table ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN is_featured tinyint(1) DEFAULT 0', $table ) );
 		}
 		if ( ! in_array( 'featured_title', $columns, true ) ) {
 			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN featured_title varchar(255) DEFAULT ''", $table ) );
 		}
 		if ( ! in_array( 'featured_description', $columns, true ) ) {
-			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN featured_description text DEFAULT NULL", $table ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN featured_description text DEFAULT NULL', $table ) );
 		}
 		if ( ! in_array( 'featured_banner_id', $columns, true ) ) {
-			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN featured_banner_id bigint(20) DEFAULT 0", $table ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN featured_banner_id bigint(20) DEFAULT 0', $table ) );
 		}
 		if ( ! in_array( 'featured_banner_url', $columns, true ) ) {
 			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN featured_banner_url varchar(255) DEFAULT ''", $table ) );
@@ -112,10 +112,36 @@ class DLM_DB {
 			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN featured_button_2_label varchar(100) DEFAULT ''", $table ) );
 		}
 		if ( ! in_array( 'featured_order', $columns, true ) ) {
-			$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN featured_order int(11) DEFAULT 0", $table ) );
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN featured_order int(11) DEFAULT 0', $table ) );
+		}
+		if ( ! in_array( 'allow_preview', $columns, true ) ) {
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN allow_preview tinyint(1) DEFAULT 0', $table ) );
 		}
 
 		set_transient( 'dlm_featured_schema_checked', 1, DAY_IN_SECONDS );
+	}
+
+	/**
+	 * Get preview books for landing page preview section
+	 *
+	 * @param int $limit Max number of preview books to return.
+	 * @return array
+	 */
+	public function get_preview_books( $limit = 10 ) {
+		$this->check_featured_books_schema();
+		global $wpdb;
+		$table = $this->get_table_name( 'books' );
+		$limit = max( 1, intval( $limit ) );
+
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i WHERE allow_preview = 1 AND (status IN ('publish', 'published', 'active', '1', '') OR status IS NULL) ORDER BY id DESC LIMIT %d",
+				$table,
+				$limit
+			)
+		);
+
+		return $results ? $results : array();
 	}
 
 	/**
@@ -151,7 +177,7 @@ class DLM_DB {
 		
 		$publish_date = null;
 		if ( ! empty( $data['publish_date'] ) ) {
-			$publish_date = date( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $data['publish_date'] ) ) );
+			$publish_date = gmdate( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $data['publish_date'] ) ) );
 		}
 
 		$insert_data = array(
@@ -174,6 +200,7 @@ class DLM_DB {
 			'featured_button_2_label' => isset( $data['featured_button_2_label'] ) ? sanitize_text_field( $data['featured_button_2_label'] ) : '',
 			'featured_order'          => isset( $data['featured_order'] ) ? intval( $data['featured_order'] ) : 0,
 			'wc_product_id'           => isset( $data['wc_product_id'] ) ? intval( $data['wc_product_id'] ) : 0,
+			'allow_preview'           => ! empty( $data['allow_preview'] ) ? 1 : 0,
 			'created_at'              => current_time( 'mysql' ),
 		);
 
@@ -560,7 +587,7 @@ class DLM_DB {
 			$fields['price'] = floatval( $data['price'] );
 		}
 		if ( array_key_exists( 'publish_date', $data ) ) {
-			$fields['publish_date'] = ! empty( $data['publish_date'] ) ? date( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $data['publish_date'] ) ) ) : null;
+			$fields['publish_date'] = ! empty( $data['publish_date'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $data['publish_date'] ) ) ) : null;
 		}
 		if ( array_key_exists( 'is_featured', $data ) ) {
 			$fields['is_featured'] = ! empty( $data['is_featured'] ) ? 1 : 0;
@@ -588,6 +615,9 @@ class DLM_DB {
 		}
 		if ( array_key_exists( 'wc_product_id', $data ) ) {
 			$fields['wc_product_id'] = intval( $data['wc_product_id'] );
+		}
+		if ( array_key_exists( 'allow_preview', $data ) ) {
+			$fields['allow_preview'] = ! empty( $data['allow_preview'] ) ? 1 : 0;
 		}
 		if ( ! empty( $data['file_path'] ) ) {
 			$fields['file_path'] = sanitize_text_field( $data['file_path'] );

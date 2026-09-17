@@ -24,7 +24,9 @@ if ( empty( $order ) || ! is_a( $order, 'WC_Order' ) ) {
 		$order_id = absint( $order );
 	} elseif ( isset( $wp->query_vars['order-received'] ) ) {
 		$order_id = absint( $wp->query_vars['order-received'] );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only checkout receipt order retrieval parameter.
 	} elseif ( isset( $_GET['order_id'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only checkout receipt order retrieval parameter.
 		$order_id = absint( $_GET['order_id'] );
 	}
 	if ( $order_id > 0 && function_exists( 'wc_get_order' ) ) {

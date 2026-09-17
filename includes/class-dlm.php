@@ -16,15 +16,25 @@ class DLM {
 	/**
 	 * Core classes instances
 	 */
-	protected $db;
-	protected $security;
-	protected $checkout;
-	protected $woocommerce;
-	protected $social_auth;
-	protected $api;
-	protected $admin;
-	protected $public;
-	protected $home_widgets;
+	public $db;
+	public $security;
+	public $checkout;
+	public $woocommerce;
+	public $social_auth;
+	public $api;
+	public $admin;
+	public $public;
+	public $home_widgets;
+
+	/**
+	 * Magic getter to safely access core properties
+	 */
+	public function __get( $name ) {
+		if ( isset( $this->$name ) ) {
+			return $this->$name;
+		}
+		return null;
+	}
 
 	/**
 	 * Define the core loader
@@ -71,6 +81,8 @@ class DLM {
 		// Enqueue scripts/styles
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_public_assets' ) );
+		add_action( 'wp_head', array( $this, 'output_global_css_variables' ), 5 );
+		add_action( 'admin_head', array( $this, 'output_global_css_variables' ), 5 );
 
 		// REST API Init
 		add_action( 'rest_api_init', array( $this->api, 'register_routes' ) );
@@ -213,6 +225,12 @@ class DLM {
 
 		wp_enqueue_media(); // Load media uploader for covers
 
+		$admin_primary   = sanitize_hex_color( get_option( 'dlm_color_primary', '#0b3a63' ) ) ?: '#0b3a63';
+		$admin_secondary = sanitize_hex_color( get_option( 'dlm_color_secondary', '#123b5b' ) ) ?: '#123b5b';
+		$admin_accent    = sanitize_hex_color( get_option( 'dlm_color_accent', '#b28a49' ) ) ?: '#b28a49';
+		$admin_font      = sanitize_text_field( get_option( 'dlm_font_family_body', 'Inter, Arial, sans-serif' ) );
+		$heading_font    = sanitize_text_field( get_option( 'dlm_font_family_heading', 'Georgia, serif' ) );
+
 		// Enqueue Tailwind CDN local copy
 		wp_enqueue_script( 'dlm-tailwind', DLM_URL . 'admin/js/tailwindcss.js', array(), DLM_VERSION, false );
 		$tailwind_config = "
@@ -221,9 +239,9 @@ class DLM {
 				theme: {
 					extend: {
 						colors: {
-							primary: '#855300',
-							secondary: '#5f5e60',
-							accent: '#A66E12',
+							primary: '{$admin_primary}',
+							secondary: '{$admin_secondary}',
+							accent: '{$admin_accent}',
 							background: '#f9f9f9',
 							surface: '#ffffff',
 							'surface-container': '#eeeeee',
@@ -253,6 +271,26 @@ class DLM {
 
 		wp_enqueue_style( 'dlm-font-awesome', DLM_URL . 'admin/css/font-awesome.min.css', array(), '6.4.0' );
 		wp_enqueue_style( 'dlm-admin-css', DLM_URL . 'admin/css/dlm-admin.css', array(), DLM_VERSION );
+		
+		$admin_custom_css = "
+			.dlm-tailwind-wrap {
+				font-family: {$admin_font} !important;
+			}
+			.dlm-tailwind-wrap h1, .dlm-tailwind-wrap h2, .dlm-tailwind-wrap h3 {
+				font-family: {$heading_font} !important;
+			}
+			.dlm-tailwind-wrap .bg-primary {
+				background-color: {$admin_primary} !important;
+			}
+			.dlm-tailwind-wrap .text-primary {
+				color: {$admin_primary} !important;
+			}
+			.dlm-tailwind-wrap .border-primary {
+				border-color: {$admin_primary} !important;
+			}
+		";
+		wp_add_inline_style( 'dlm-admin-css', $admin_custom_css );
+
 		wp_enqueue_script( 'dlm-admin-js', DLM_URL . 'admin/js/dlm-admin.js', array( 'jquery' ), DLM_VERSION, true );
 		
 		wp_localize_script( 'dlm-admin-js', 'dlmAdminParams', array(
@@ -358,6 +396,160 @@ class DLM {
 			'recaptchaSiteKey'  => $recaptcha_site_key,
 			'recaptchaVersion'  => $recaptcha_version,
 		) );
+	}
+
+	/**
+	 * Output Global Styling CSS Variables on Frontend and Admin (Priority 2 Cascade)
+	 */
+	public function output_global_css_variables() {
+		$primary        = sanitize_hex_color( get_option( 'dlm_color_primary', '#0b3a63' ) ) ?: '#0b3a63';
+		$secondary      = sanitize_hex_color( get_option( 'dlm_color_secondary', '#123b5b' ) ) ?: '#123b5b';
+		$accent         = sanitize_hex_color( get_option( 'dlm_color_accent', '#b28a49' ) ) ?: '#b28a49';
+		$ink            = sanitize_hex_color( get_option( 'dlm_color_ink', '#163d61' ) ) ?: '#163d61';
+		$cream          = sanitize_hex_color( get_option( 'dlm_color_cream', '#fbf8f2' ) ) ?: '#fbf8f2';
+		$mist           = sanitize_hex_color( get_option( 'dlm_color_mist', '#eef4f6' ) ) ?: '#eef4f6';
+		$line           = sanitize_hex_color( get_option( 'dlm_color_line', '#dbe5ea' ) ) ?: '#dbe5ea';
+		$bg             = sanitize_hex_color( get_option( 'dlm_color_bg', '#ffffff' ) ) ?: '#ffffff';
+
+		$heading_font   = sanitize_text_field( get_option( 'dlm_font_family_heading', 'Georgia, serif' ) );
+		$body_font      = sanitize_text_field( get_option( 'dlm_font_family_body', 'Inter, Arial, sans-serif' ) );
+		
+		$h1_color       = sanitize_hex_color( get_option( 'dlm_h1_color', '#092f56' ) ) ?: '#092f56';
+		$h1_size        = sanitize_text_field( get_option( 'dlm_h1_size', '62px' ) );
+		$h2_color       = sanitize_hex_color( get_option( 'dlm_h2_color', '#0a365f' ) ) ?: '#0a365f';
+		$h2_size        = sanitize_text_field( get_option( 'dlm_h2_size', '44px' ) );
+		$h3_color       = sanitize_hex_color( get_option( 'dlm_h3_color', '#0a365f' ) ) ?: '#0a365f';
+		$h3_size        = sanitize_text_field( get_option( 'dlm_h3_size', '21px' ) );
+		$h4_color       = sanitize_hex_color( get_option( 'dlm_h4_color', '#0e3d64' ) ) ?: '#0e3d64';
+		$h4_size        = sanitize_text_field( get_option( 'dlm_h4_size', '16px' ) );
+		$h5_color       = sanitize_hex_color( get_option( 'dlm_h5_color', '#0e3d64' ) ) ?: '#0e3d64';
+		$h5_size        = sanitize_text_field( get_option( 'dlm_h5_size', '14px' ) );
+		$h6_color       = sanitize_hex_color( get_option( 'dlm_h6_color', '#0e3d64' ) ) ?: '#0e3d64';
+		$h6_size        = sanitize_text_field( get_option( 'dlm_h6_size', '12px' ) );
+
+		$paragraph_color = sanitize_hex_color( get_option( 'dlm_paragraph_color', '#163d61' ) ) ?: '#163d61';
+		$paragraph_size  = sanitize_text_field( get_option( 'dlm_paragraph_size', '18px' ) );
+		$link_color      = sanitize_hex_color( get_option( 'dlm_link_color', '#0a4d7d' ) ) ?: '#0a4d7d';
+		$link_hover      = sanitize_hex_color( get_option( 'dlm_link_hover_color', '#b28a49' ) ) ?: '#b28a49';
+
+		$btn_primary_bg     = sanitize_hex_color( get_option( 'dlm_btn_primary_bg', '#0b3a63' ) ) ?: '#0b3a63';
+		$btn_primary_text   = sanitize_hex_color( get_option( 'dlm_btn_primary_text', '#ffffff' ) ) ?: '#ffffff';
+		$btn_primary_radius = sanitize_text_field( get_option( 'dlm_btn_primary_radius', '28px' ) );
+		$btn_sec_border     = sanitize_hex_color( get_option( 'dlm_btn_secondary_border', '#0b3a63' ) ) ?: '#0b3a63';
+		$btn_sec_text       = sanitize_hex_color( get_option( 'dlm_btn_secondary_text', '#0b3a63' ) ) ?: '#0b3a63';
+		$btn_gold_bg        = sanitize_hex_color( get_option( 'dlm_btn_gold_bg', '#b28a49' ) ) ?: '#b28a49';
+		$btn_gold_text      = sanitize_hex_color( get_option( 'dlm_btn_gold_text', '#ffffff' ) ) ?: '#ffffff';
+
+		$lib_card_bg       = sanitize_hex_color( get_option( 'dlm_lib_card_bg', '#ffffff' ) ) ?: '#ffffff';
+		$lib_card_border   = sanitize_hex_color( get_option( 'dlm_lib_card_border', '#dbe5ea' ) ) ?: '#dbe5ea';
+		$lib_card_radius   = sanitize_text_field( get_option( 'dlm_lib_card_radius', '16px' ) );
+		$lib_title_color   = sanitize_hex_color( get_option( 'dlm_lib_title_color', '#0a365f' ) ) ?: '#0a365f';
+		$lib_title_size    = sanitize_text_field( get_option( 'dlm_lib_title_size', '18px' ) );
+		$lib_author_color  = sanitize_hex_color( get_option( 'dlm_lib_author_color', '#50677a' ) ) ?: '#50677a';
+		$lib_badge_bg      = sanitize_hex_color( get_option( 'dlm_lib_badge_bg', '#b28a49' ) ) ?: '#b28a49';
+		$lib_badge_text    = sanitize_hex_color( get_option( 'dlm_lib_badge_text', '#ffffff' ) ) ?: '#ffffff';
+		$lib_cover_height  = sanitize_text_field( get_option( 'dlm_lib_cover_height', '300px' ) );
+		$lib_btn_bg        = sanitize_hex_color( get_option( 'dlm_lib_btn_bg', '#0b3a63' ) ) ?: '#0b3a63';
+		$lib_btn_text      = sanitize_hex_color( get_option( 'dlm_lib_btn_text', '#ffffff' ) ) ?: '#ffffff';
+		$lib_filter_bg     = sanitize_hex_color( get_option( 'dlm_lib_filter_bg', '#f3f3f3' ) ) ?: '#f3f3f3';
+		$lib_filter_border = sanitize_hex_color( get_option( 'dlm_lib_filter_border', '#d5c4b2' ) ) ?: '#d5c4b2';
+
+		// Calculate RGB values for translucent backgrounds
+		$hex_to_rgb = function( $hex ) {
+			$hex = ltrim( $hex, '#' );
+			if ( strlen( $hex ) === 3 ) {
+				$r = hexdec( substr( $hex, 0, 1 ) . substr( $hex, 0, 1 ) );
+				$g = hexdec( substr( $hex, 1, 1 ) . substr( $hex, 1, 1 ) );
+				$b = hexdec( substr( $hex, 2, 1 ) . substr( $hex, 2, 1 ) );
+			} elseif ( strlen( $hex ) === 6 ) {
+				$r = hexdec( substr( $hex, 0, 2 ) );
+				$g = hexdec( substr( $hex, 2, 2 ) );
+				$b = hexdec( substr( $hex, 4, 2 ) );
+			} else {
+				return '11, 58, 99';
+			}
+			return "$r, $g, $b";
+		};
+		$primary_rgb = $hex_to_rgb( $primary );
+		$accent_rgb  = $hex_to_rgb( $accent );
+		?>
+		<style id="dlm-global-variables">
+		:root {
+			--navy: <?php echo esc_attr( $primary ); ?>;
+			--navy2: <?php echo esc_attr( $secondary ); ?>;
+			--gold: <?php echo esc_attr( $accent ); ?>;
+			--ink: <?php echo esc_attr( $ink ); ?>;
+			--cream: <?php echo esc_attr( $cream ); ?>;
+			--mist: <?php echo esc_attr( $mist ); ?>;
+			--line: <?php echo esc_attr( $line ); ?>;
+			--white: <?php echo esc_attr( $bg ); ?>;
+
+			/* Universal DLM Brand Variables & Aliases */
+			--dlm-color-primary: <?php echo esc_attr( $primary ); ?>;
+			--dlm-color-secondary: <?php echo esc_attr( $secondary ); ?>;
+			--dlm-color-accent: <?php echo esc_attr( $accent ); ?>;
+			--dlm-color-ink: <?php echo esc_attr( $ink ); ?>;
+			--dlm-color-cream: <?php echo esc_attr( $cream ); ?>;
+			--dlm-color-mist: <?php echo esc_attr( $mist ); ?>;
+			--dlm-color-line: <?php echo esc_attr( $line ); ?>;
+			--dlm-color-bg: <?php echo esc_attr( $bg ); ?>;
+
+			--primary: <?php echo esc_attr( $primary ); ?>;
+			--secondary: <?php echo esc_attr( $secondary ); ?>;
+			--accent: <?php echo esc_attr( $accent ); ?>;
+			--primary-color: <?php echo esc_attr( $primary ); ?>;
+			--secondary-color: <?php echo esc_attr( $secondary ); ?>;
+			--accent-color: <?php echo esc_attr( $accent ); ?>;
+
+			--dlm-primary-rgb: <?php echo esc_attr( $primary_rgb ); ?>;
+			--dlm-accent-rgb: <?php echo esc_attr( $accent_rgb ); ?>;
+
+			--dlm-heading-font: <?php echo esc_attr( $heading_font ); ?>;
+			--dlm-body-font: <?php echo esc_attr( $body_font ); ?>;
+
+			--dlm-h1-color: <?php echo esc_attr( $h1_color ); ?>;
+			--dlm-h1-size: <?php echo esc_attr( $h1_size ); ?>;
+			--dlm-h2-color: <?php echo esc_attr( $h2_color ); ?>;
+			--dlm-h2-size: <?php echo esc_attr( $h2_size ); ?>;
+			--dlm-h3-color: <?php echo esc_attr( $h3_color ); ?>;
+			--dlm-h3-size: <?php echo esc_attr( $h3_size ); ?>;
+			--dlm-h4-color: <?php echo esc_attr( $h4_color ); ?>;
+			--dlm-h4-size: <?php echo esc_attr( $h4_size ); ?>;
+			--dlm-h5-color: <?php echo esc_attr( $h5_color ); ?>;
+			--dlm-h5-size: <?php echo esc_attr( $h5_size ); ?>;
+			--dlm-h6-color: <?php echo esc_attr( $h6_color ); ?>;
+			--dlm-h6-size: <?php echo esc_attr( $h6_size ); ?>;
+
+			--dlm-paragraph-color: <?php echo esc_attr( $paragraph_color ); ?>;
+			--dlm-paragraph-size: <?php echo esc_attr( $paragraph_size ); ?>;
+			--dlm-link-color: <?php echo esc_attr( $link_color ); ?>;
+			--dlm-link-hover-color: <?php echo esc_attr( $link_hover ); ?>;
+
+			--dlm-btn-primary-bg: <?php echo esc_attr( $btn_primary_bg ); ?>;
+			--dlm-btn-primary-text: <?php echo esc_attr( $btn_primary_text ); ?>;
+			--dlm-btn-primary-radius: <?php echo esc_attr( $btn_primary_radius ); ?>;
+			--dlm-btn-secondary-border: <?php echo esc_attr( $btn_sec_border ); ?>;
+			--dlm-btn-secondary-text: <?php echo esc_attr( $btn_sec_text ); ?>;
+			--dlm-btn-gold-bg: <?php echo esc_attr( $btn_gold_bg ); ?>;
+			--dlm-btn-gold-text: <?php echo esc_attr( $btn_gold_text ); ?>;
+
+			/* Library Catalog & Book Cards Variables */
+			--dlm-lib-card-bg: <?php echo esc_attr( $lib_card_bg ); ?>;
+			--dlm-lib-card-border: <?php echo esc_attr( $lib_card_border ); ?>;
+			--dlm-lib-card-radius: <?php echo esc_attr( $lib_card_radius ); ?>;
+			--dlm-lib-title-color: <?php echo esc_attr( $lib_title_color ); ?>;
+			--dlm-lib-title-size: <?php echo esc_attr( $lib_title_size ); ?>;
+			--dlm-lib-author-color: <?php echo esc_attr( $lib_author_color ); ?>;
+			--dlm-lib-badge-bg: <?php echo esc_attr( $lib_badge_bg ); ?>;
+			--dlm-lib-badge-text: <?php echo esc_attr( $lib_badge_text ); ?>;
+			--dlm-lib-cover-height: <?php echo esc_attr( $lib_cover_height ); ?>;
+			--dlm-lib-btn-bg: <?php echo esc_attr( $lib_btn_bg ); ?>;
+			--dlm-lib-btn-text: <?php echo esc_attr( $lib_btn_text ); ?>;
+			--dlm-lib-filter-bg: <?php echo esc_attr( $lib_filter_bg ); ?>;
+			--dlm-lib-filter-border: <?php echo esc_attr( $lib_filter_border ); ?>;
+		}
+		</style>
+		<?php
 	}
 
 	/**
@@ -1196,6 +1388,14 @@ if ( ! function_exists( 'dlm_user_can_access_book' ) ) {
 		// 2. If book is free
 		if ( 'free' === $access_type || ( isset( $book->is_free ) && 1 === intval( $book->is_free ) ) ) {
 			return $allow_dl ? 'read_download' : 'read_only';
+		}
+
+		// 2.b If book is flagged for Guest Preview, allow read_only for guests and users
+		if ( ! empty( $book->allow_preview ) ) {
+			if ( $user_id && $db->has_active_membership( $user_id ) && $allow_dl ) {
+				return 'read_download';
+			}
+			return 'read_only';
 		}
 
 		// 3. If book is purchase only and user hasn't purchased it -> locked

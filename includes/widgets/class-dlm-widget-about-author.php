@@ -213,7 +213,7 @@ class DLM_Widget_About_Author extends \Elementor\Widget_Base {
 			array(
 				'label'   => esc_html__( 'Primary Accent Color', 'digital-library-membership' ),
 				'type'    => \Elementor\Controls_Manager::COLOR,
-				'default' => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 			)
 		);
 
@@ -229,7 +229,7 @@ class DLM_Widget_About_Author extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 	}
 
-	public static function render_about_author_html( $section_tag = 'MEET THE AUTHOR', $author_name = 'Avery Noble & Bridgeway Team', $author_bio = '', $author_img = 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-11.jpg', $stats = array(), $social_links = array(), $bg_color = '#ffffff', $primary_color = '#855300', $text_color = '#1a1c1c' ) {
+	public static function render_about_author_html( $section_tag = 'MEET THE AUTHOR', $author_name = 'Avery Noble & Bridgeway Team', $author_bio = '', $author_img = 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-11.jpg', $stats = array(), $social_links = array(), $bg_color = '#ffffff', $primary_color = '', $text_color = '#1a1c1c' ) {
 		DLM_Home_Widgets::render_about_author_html( $section_tag, $author_name, $author_bio, $author_img, $stats, $social_links, $bg_color, $primary_color, $text_color );
 	}
 
@@ -242,7 +242,7 @@ class DLM_Widget_About_Author extends \Elementor\Widget_Base {
 		$stats         = ! empty( $settings['stats'] ) ? $settings['stats'] : array();
 		$social_links  = ! empty( $settings['social_links'] ) ? $settings['social_links'] : array();
 		$bg_color      = ! empty( $settings['bg_color'] ) ? $settings['bg_color'] : '#ffffff';
-		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : '#855300';
+		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text_color    = ! empty( $settings['text_color'] ) ? $settings['text_color'] : '#1a1c1c';
 
 		self::render_about_author_html( $section_tag, $author_name, $author_bio, $author_img, $stats, $social_links, $bg_color, $primary_color, $text_color );

@@ -260,6 +260,112 @@ class DLM_Books_Helper {
 
 		return $books;
 	}
+
+	/**
+	 * Retrieve specifically books selected for Guest Preview
+	 *
+	 * @param int $limit
+	 * @return array
+	 */
+	public static function get_preview_books( $limit = 5 ) {
+		global $wpdb;
+		$limit = max( 1, intval( $limit ) );
+		$cache_key = 'dlm_preview_books_' . $limit;
+		$cached = wp_cache_get( $cache_key, 'dlm_books' );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		$books = array();
+		$table_dlm_books = $wpdb->prefix . 'dlm_books';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$found_table = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_dlm_books ) ) );
+		if ( $found_table && strtolower( $found_table ) === strtolower( $table_dlm_books ) ) {
+			// Check if allow_preview column exists
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$has_col = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table_dlm_books, 'allow_preview' ) );
+			if ( $has_col ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT * FROM %i WHERE allow_preview = 1 AND (status IN ('publish', 'published', 'active', '1', '') OR status IS NULL) ORDER BY id DESC LIMIT %d",
+						$table_dlm_books,
+						$limit
+					),
+					ARRAY_A
+				);
+
+				if ( ! empty( $rows ) ) {
+					foreach ( $rows as $i => $row ) {
+						$books[] = self::normalize_book( $row, $i );
+					}
+				}
+			}
+		}
+
+		// Fallback to sample preview books matching the Bridgeway mockup if none flagged yet
+		if ( empty( $books ) ) {
+			$mockup_preview_books = array(
+				array(
+					'id'              => 101,
+					'title'           => 'The AI Job Shift',
+					'author'          => 'Bridgeway36',
+					'description'     => 'How to transition into AI-supported careers without losing the value of your experience.',
+					'cover_image_url' => 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/the-ai-job-shift.png',
+					'category'        => 'AI + Career',
+					'read_url'        => '#',
+					'button_label'    => 'Preview Book →',
+				),
+				array(
+					'id'              => 102,
+					'title'           => 'Fundamentals of Generative AI',
+					'author'          => 'Bridgeway36',
+					'description'     => 'A practical pathway into generative AI concepts and certification preparation.',
+					'cover_image_url' => 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-11.jpg',
+					'category'        => 'AI Foundations',
+					'read_url'        => '#',
+					'button_label'    => 'Preview Book →',
+				),
+				array(
+					'id'              => 103,
+					'title'           => 'The Little City That Went AI',
+					'author'          => 'Bridgeway36',
+					'description'     => 'A human-centered transformation novel about invisible labor, modernization, and public service.',
+					'cover_image_url' => 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed.jpg',
+					'category'        => 'Human-Centered AI',
+					'read_url'        => '#',
+					'button_label'    => 'Preview Book →',
+				),
+				array(
+					'id'              => 104,
+					'title'           => 'Transition Readiness Index™',
+					'author'          => 'Bridgeway36',
+					'description'     => 'A framework for understanding identity readiness and workforce adaptation in the age of AI.',
+					'cover_image_url' => 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-1.jpg',
+					'category'        => 'Framework',
+					'read_url'        => '#',
+					'button_label'    => 'Preview Framework →',
+				),
+				array(
+					'id'              => 105,
+					'title'           => 'Bridgeway to Business',
+					'author'          => 'Bridgeway36',
+					'description'     => 'Practical thinking for preparing a Plan B, exploring opportunity, and building something of your own.',
+					'cover_image_url' => 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-2.jpg',
+					'category'        => 'Career Reinvention',
+					'read_url'        => '#',
+					'button_label'    => 'Preview Book →',
+				),
+			);
+			foreach ( $mockup_preview_books as $i => $mb ) {
+				$books[] = self::normalize_book( $mb, $i );
+			}
+		}
+
+		wp_cache_set( $cache_key, $books, 'dlm_books', 300 );
+		return $books;
+	}
 }
 
 // Backward Compatibility Class Alias for Books Helper
@@ -559,8 +665,8 @@ final class DLM_Home_Widgets {
 				'autoplay'      => 'true',
 				'delay'         => 4500,
 				'loop'          => 'true',
-				'primary_color' => '#855300',
-				'bg_color'      => 'rgba(133, 83, 0, 0.08)',
+				'primary_color' => get_option( 'dlm_color_primary', '#0b3a63' ),
+				'bg_color'      => 'rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.08)',
 			),
 			$atts,
 			'dlm_library_carousel'
@@ -589,13 +695,13 @@ final class DLM_Home_Widgets {
 						$read_link = ! empty( $book['read_url'] ) ? esc_url( $book['read_url'] ) : ( ! empty( $book['file_url'] ) ? esc_url( $book['file_url'] ) : '#' );
 					?>
 						<div class="swiper-slide">
-							<div class="dlm-hover-lift mipallab-hover-lift" style="background: #ffffff; border-radius: 20px; padding: 24px; border: 1px solid rgba(133, 83, 0, 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; height: 100%;">
-								<div style="position: relative; width: 100%; height: 260px; border-radius: 14px; overflow: hidden; background: rgba(133,83,0,0.05); margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+							<div class="dlm-hover-lift mipallab-hover-lift" style="background: #ffffff; border-radius: 20px; padding: 24px; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; height: 100%;">
+								<div style="position: relative; width: 100%; height: 260px; border-radius: 14px; overflow: hidden; background: rgba(var(--dlm-primary-rgb, 11, 58, 99),0.05); margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
 									<img src="<?php echo esc_url( $cover ); ?>" alt="<?php echo esc_attr( $title ); ?>" style="max-height: 240px; width: auto; max-width: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.15);" loading="lazy" />
 								</div>
 
 								<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-									<span style="font-size: 12px; font-weight: 700; color: <?php echo esc_attr( $atts['primary_color'] ); ?>; background: rgba(133, 83, 0, 0.1); padding: 4px 10px; border-radius: 20px;"><?php echo esc_html( $book['category'] ); ?></span>
+									<span style="font-size: 12px; font-weight: 700; color: <?php echo esc_attr( $atts['primary_color'] ); ?>; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1); padding: 4px 10px; border-radius: 20px;"><?php echo esc_html( $book['category'] ); ?></span>
 									<span style="color: #f59e0b; font-size: 14px;">★★★★★</span>
 								</div>
 
@@ -611,7 +717,7 @@ final class DLM_Home_Widgets {
 									<?php echo esc_html( $desc ); ?>
 								</p>
 
-								<a href="<?php echo esc_url( $read_link ); ?>" style="background: <?php echo esc_attr( $atts['primary_color'] ); ?>; color: #ffffff; padding: 12px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; text-align: center; display: block; box-shadow: 0 4px 15px rgba(133, 83, 0, 0.2);">
+								<a href="<?php echo esc_url( $read_link ); ?>" style="background: <?php echo esc_attr( $atts['primary_color'] ); ?>; color: #ffffff; padding: 12px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; text-align: center; display: block; box-shadow: 0 4px 15px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2);">
 									📖 <?php esc_html_e( 'Read Online', 'digital-library-membership' ); ?>
 								</a>
 							</div>
@@ -640,8 +746,8 @@ final class DLM_Home_Widgets {
 		$atts = shortcode_atts(
 			array(
 				'limit'         => 50,
-				'primary_color' => '#855300',
-				'bg_color'      => 'rgba(133, 83, 0, 0.04)',
+				'primary_color' => get_option( 'dlm_color_primary', '#0b3a63' ),
+				'bg_color'      => 'rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.04)',
 				'title'         => esc_html__( 'Digital Library Collection', 'digital-library-membership' ),
 				'tag'           => esc_html__( 'BROWSE OUR COMPLETE CATALOG', 'digital-library-membership' ),
 			),
@@ -658,7 +764,7 @@ final class DLM_Home_Widgets {
 			<div style="max-width: 1200px; margin: 0 auto;">
 				
 				<div style="text-align: center; margin-bottom: 40px;">
-					<div style="display: inline-block; background: rgba(133, 83, 0, 0.12); color: <?php echo esc_attr( $primary ); ?>; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; padding: 6px 18px; border-radius: 50px; margin-bottom: 12px;">
+					<div style="display: inline-block; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); color: <?php echo esc_attr( $primary ); ?>; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; padding: 6px 18px; border-radius: 50px; margin-bottom: 12px;">
 						<?php echo esc_html( $atts['tag'] ); ?>
 					</div>
 					<h2 style="font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; color: #1a1c1c; margin: 0 0 20px 0;">
@@ -666,7 +772,7 @@ final class DLM_Home_Widgets {
 					</h2>
 
 					<div style="max-width: 580px; margin: 0 auto; position: relative;">
-						<input type="text" class="dlm-library-search-input mipallab-library-search-input" placeholder="<?php esc_attr_e( '🔍 Search books by title, author, or topic...', 'digital-library-membership' ); ?>" style="width: 100%; padding: 14px 22px; border-radius: 50px; border: 2px solid rgba(133, 83, 0, 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; box-shadow: 0 8px 25px rgba(0,0,0,0.04); outline-color: <?php echo esc_attr( $primary ); ?>;" />
+						<input type="text" class="dlm-library-search-input mipallab-library-search-input" placeholder="<?php esc_attr_e( '🔍 Search books by title, author, or topic...', 'digital-library-membership' ); ?>" style="width: 100%; padding: 14px 22px; border-radius: 50px; border: 2px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; box-shadow: 0 8px 25px rgba(0,0,0,0.04); outline-color: <?php echo esc_attr( $primary ); ?>;" />
 						<div style="margin-top: 12px; font-size: 0.9rem; font-weight: 700; color: <?php echo esc_attr( $primary ); ?>;">
 							<?php esc_html_e( 'Showing', 'digital-library-membership' ); ?> <span class="dlm-book-count-num mipallab-book-count-num"><?php echo count( $books ); ?></span> <?php esc_html_e( 'Available Titles', 'digital-library-membership' ); ?>
 						</div>
@@ -683,13 +789,13 @@ final class DLM_Home_Widgets {
 						$cat       = ! empty( $book['category'] ) ? $book['category'] : esc_html__( 'Digital Book', 'digital-library-membership' );
 						$rating    = ! empty( $book['rating'] ) ? $book['rating'] : '4.9';
 					?>
-						<div class="dlm-book-grid-item mipallab-book-grid-item dlm-hover-lift mipallab-hover-lift" data-title="<?php echo esc_attr( $title ); ?>" data-author="<?php echo esc_attr( $author ); ?>" data-category="<?php echo esc_attr( $cat ); ?>" style="background: #ffffff; border-radius: 20px; padding: 24px; border: 1px solid rgba(133, 83, 0, 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; height: 100%;">
-							<div style="position: relative; width: 100%; height: 260px; border-radius: 14px; overflow: hidden; background: rgba(133,83,0,0.05); margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+						<div class="dlm-book-grid-item mipallab-book-grid-item dlm-hover-lift mipallab-hover-lift" data-title="<?php echo esc_attr( $title ); ?>" data-author="<?php echo esc_attr( $author ); ?>" data-category="<?php echo esc_attr( $cat ); ?>" style="background: #ffffff; border-radius: 20px; padding: 24px; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; height: 100%;">
+							<div style="position: relative; width: 100%; height: 260px; border-radius: 14px; overflow: hidden; background: rgba(var(--dlm-primary-rgb, 11, 58, 99),0.05); margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
 								<img src="<?php echo esc_url( $cover ); ?>" alt="<?php echo esc_attr( $title ); ?>" style="max-height: 240px; width: auto; max-width: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.15);" loading="lazy" />
 							</div>
 
 							<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-								<span style="font-size: 12px; font-weight: 700; color: <?php echo esc_attr( $primary ); ?>; background: rgba(133, 83, 0, 0.1); padding: 4px 10px; border-radius: 20px;"><?php echo esc_html( $cat ); ?></span>
+								<span style="font-size: 12px; font-weight: 700; color: <?php echo esc_attr( $primary ); ?>; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1); padding: 4px 10px; border-radius: 20px;"><?php echo esc_html( $cat ); ?></span>
 								<span style="color: #f59e0b; font-size: 14px; font-weight: 700;">★ <?php echo esc_html( $rating ); ?></span>
 							</div>
 
@@ -706,7 +812,7 @@ final class DLM_Home_Widgets {
 							</p>
 
 							<div style="display: flex; gap: 10px; flex-wrap: wrap;">
-								<a href="<?php echo esc_url( $read_link ); ?>" style="flex: 1; background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; text-decoration: none; text-align: center; display: block; box-shadow: 0 4px 15px rgba(133, 83, 0, 0.2);">
+								<a href="<?php echo esc_url( $read_link ); ?>" style="flex: 1; background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; text-decoration: none; text-align: center; display: block; box-shadow: 0 4px 15px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2);">
 									📖 <?php esc_html_e( 'Read Online', 'digital-library-membership' ); ?>
 								</a>
 								<?php if ( ! empty( $book['file_url'] ) ) : ?>
@@ -728,8 +834,8 @@ final class DLM_Home_Widgets {
 	/**
 	 * Render HTML for Review Switcher (Self-Contained Engine with Video, Google & Text controls)
 	 */
-	public static function render_review_switcher_html( $section_tag = 'COMMUNITY TESTIMONIALS', $section_title = 'What Readers Say About Our Library', $video_items = array(), $text_items = array(), $google_score = '4.9 ★★★★★', $google_subtext = 'Based on 1,280+ Verified Google Reviews', $primary_color = '#855300', $text_color = '#1a1c1c', $extra = array() ) {
-		$primary     = ! empty( $primary_color ) ? esc_attr( $primary_color ) : '#855300';
+	public static function render_review_switcher_html( $section_tag = 'COMMUNITY TESTIMONIALS', $section_title = 'What Readers Say About Our Library', $video_items = array(), $text_items = array(), $google_score = '4.9 ★★★★★', $google_subtext = 'Based on 1,280+ Verified Google Reviews', $primary_color = '', $text_color = '#1a1c1c', $extra = array() ) {
+		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text        = ! empty( $text_color ) ? esc_attr( $text_color ) : '#1a1c1c';
 		$card_bg     = ! empty( $extra['card_bg'] ) ? esc_attr( $extra['card_bg'] ) : '#ffffff';
 		$star_color  = ! empty( $extra['star_color'] ) ? esc_attr( $extra['star_color'] ) : '#f59e0b';
@@ -811,7 +917,7 @@ final class DLM_Home_Widgets {
 					<?php if ( $show_switcher_nav ) : ?>
 						<!-- Interactive Tab Buttons -->
 						<div style="text-align: center; margin-bottom: 36px;">
-							<div style="display: inline-flex; background: rgba(133, 83, 0, 0.08); padding: 6px; border-radius: 50px; gap: 6px; flex-wrap: wrap; justify-content: center;">
+							<div style="display: inline-flex; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.08); padding: 6px; border-radius: 50px; gap: 6px; flex-wrap: wrap; justify-content: center;">
 								<?php if ( $enable_video_tab ) : ?>
 									<button type="button" class="dlm-review-tab-btn mipallab-review-tab-btn <?php echo 'video' === $default_tab ? 'active' : ''; ?>" data-pane="<?php echo esc_attr( $uid ); ?>_video" data-target="<?php echo esc_attr( $uid ); ?>_video" onclick="switchDLMTab(this, '<?php echo esc_js( $uid ); ?>_video')" style="background: <?php echo 'video' === $default_tab ? esc_attr( $primary ) : 'transparent'; ?>; color: <?php echo 'video' === $default_tab ? '#ffffff' : esc_attr( $text ); ?>; border: none; padding: 10px 24px; border-radius: 40px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.25s ease;">
 										<?php echo esc_html( $video_tab_label ); ?>
@@ -851,7 +957,7 @@ final class DLM_Home_Widgets {
 									$vrole   = ! empty( $vitem['role'] ) ? $vitem['role'] : 'Library Member';
 									$vrating = ! empty( $vitem['rating'] ) ? intval( $vitem['rating'] ) : 5;
 								?>
-									<div class="dlm-hover-lift mipallab-hover-lift" style="background: <?php echo esc_attr( $card_bg ); ?>; border-radius: 20px; overflow: hidden; border: 1px solid rgba(133, 83, 0, 0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
+									<div class="dlm-hover-lift mipallab-hover-lift" style="background: <?php echo esc_attr( $card_bg ); ?>; border-radius: 20px; overflow: hidden; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
 										<div style="position: relative; padding-bottom: 56.25%; height: 0; background: #000;">
 											<iframe src="<?php echo esc_url( $vurl ); ?>" title="<?php echo esc_attr( $vname ); ?>" style="position: absolute; top:0; left:0; width:100%; height:100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
 										</div>
@@ -878,7 +984,7 @@ final class DLM_Home_Widgets {
 									$av_url  = ! empty( $titem['avatar']['url'] ) ? esc_url( $titem['avatar']['url'] ) : 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-1.jpg';
 									$trating = ! empty( $titem['rating'] ) ? intval( $titem['rating'] ) : 5;
 								?>
-									<div class="dlm-hover-lift mipallab-hover-lift" style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 28px; border-radius: 20px; border: 1px solid rgba(133, 83, 0, 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: space-between;">
+									<div class="dlm-hover-lift mipallab-hover-lift" style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 28px; border-radius: 20px; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; justify-content: space-between;">
 										<div>
 											<div style="color: <?php echo esc_attr( $star_color ); ?>; font-size: 16px; margin-bottom: 12px;">
 												<?php echo esc_html( str_repeat( '★', max( 1, min( 5, $trating ) ) ) ); ?>
@@ -905,12 +1011,12 @@ final class DLM_Home_Widgets {
 						<div id="<?php echo esc_attr( $uid ); ?>_google" class="dlm-rev-pane dlm-review-content-pane mipallab-rev-pane mipallab-review-content-pane" style="display: <?php echo ( 'google' === $default_tab && ( $show_switcher_nav || ( ! $enable_video_tab && ! $enable_text_tab ) ) ) ? 'block' : 'none'; ?>;">
 							
 							<?php if ( 'shortcode' === $google_mode && ! empty( $google_shortcode ) ) : ?>
-								<div class="dlm-google-reviews-shortcode-wrapper" style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 24px; border-radius: 20px; border: 1px solid rgba(133, 83, 0, 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+								<div class="dlm-google-reviews-shortcode-wrapper" style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 24px; border-radius: 20px; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
 									<?php echo do_shortcode( $google_shortcode ); ?>
 								</div>
 							<?php else : ?>
 								<!-- Google Rating Hero Card -->
-								<div style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 40px 24px; border-radius: 24px; text-align: center; border: 1.5px solid rgba(133, 83, 0, 0.15); box-shadow: 0 12px 35px rgba(0,0,0,0.06); max-width: 750px; margin: 0 auto 36px auto;">
+								<div style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 40px 24px; border-radius: 24px; text-align: center; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15); box-shadow: 0 12px 35px rgba(0,0,0,0.06); max-width: 750px; margin: 0 auto 36px auto;">
 									<div style="display: inline-flex; align-items: center; gap: 8px; background: #ffffff; padding: 6px 16px; border-radius: 50px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 16px;">
 										<svg width="20" height="20" viewBox="0 0 48 48" style="vertical-align: middle;">
 											<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -925,7 +1031,7 @@ final class DLM_Home_Widgets {
 									</h3>
 									<p style="font-size: 1.15rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>; margin: 0 0 20px 0;"><?php echo esc_html( $google_subtext ); ?></p>
 									<?php if ( ! empty( $google_place_url ) ) : ?>
-										<a href="<?php echo esc_url( $google_place_url ); ?>" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; padding: 12px 26px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; text-decoration: none; box-shadow: 0 8px 20px rgba(133, 83, 0, 0.22);">
+										<a href="<?php echo esc_url( $google_place_url ); ?>" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; padding: 12px 26px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; text-decoration: none; box-shadow: 0 8px 20px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.22);">
 											<span>⭐</span> <?php echo esc_html( $google_btn_text ); ?> →
 										</a>
 									<?php endif; ?>
@@ -941,7 +1047,7 @@ final class DLM_Home_Widgets {
 											$g_text   = ! empty( $gitem['review_text'] ) ? $gitem['review_text'] : '';
 											$g_avatar = ! empty( $gitem['author_avatar']['url'] ) ? esc_url( $gitem['author_avatar']['url'] ) : '';
 										?>
-											<div class="dlm-hover-lift mipallab-hover-lift" style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 24px; border-radius: 18px; border: 1px solid rgba(133, 83, 0, 0.12); box-shadow: 0 8px 25px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+											<div class="dlm-hover-lift mipallab-hover-lift" style="background: <?php echo esc_attr( $card_bg ); ?>; padding: 24px; border-radius: 18px; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); box-shadow: 0 8px 25px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
 												<div>
 													<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
 														<div style="color: <?php echo esc_attr( $star_color ); ?>; font-size: 15px;">
@@ -959,7 +1065,7 @@ final class DLM_Home_Widgets {
 													<?php if ( ! empty( $g_avatar ) ) : ?>
 														<img src="<?php echo esc_url( $g_avatar ); ?>" alt="<?php echo esc_attr( $g_author ); ?>" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" loading="lazy" />
 													<?php else : ?>
-														<div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(133, 83, 0, 0.15); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;">
+														<div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;">
 															<?php echo esc_html( strtoupper( substr( $g_author, 0, 1 ) ) ); ?>
 														</div>
 													<?php endif; ?>
@@ -991,7 +1097,7 @@ final class DLM_Home_Widgets {
 	public function render_review_switcher_shortcode( $atts ) {
 		$atts = shortcode_atts(
 			array(
-				'primary_color'      => '#855300',
+				'primary_color' => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'text_color'         => '#1a1c1c',
 				'show_switcher_nav'  => 'yes',
 				'default_active_tab' => 'video',
@@ -1053,8 +1159,8 @@ final class DLM_Home_Widgets {
 	/**
 	 * Render HTML for Contact Section (Self-Contained Engine)
 	 */
-	public static function render_contact_html( $tag = 'GET IN TOUCH', $title = 'Have Questions? Contact Us', $desc = 'Reach out to our author team or customer support. We respond within 24 hours.', $email = 'support@bridgeway36.com', $phone = '+1 (800) 555-0199', $addr = 'New York & Global Headquarters', $form_title = 'Send Us a Message', $form_bg = '#ffffff', $primary_color = '#855300', $text_color = '#1a1c1c' ) {
-		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : '#855300';
+	public static function render_contact_html( $tag = 'GET IN TOUCH', $title = 'Have Questions? Contact Us', $desc = 'Reach out to our author team or customer support. We respond within 24 hours.', $email = 'support@bridgeway36.com', $phone = '+1 (800) 555-0199', $addr = 'New York & Global Headquarters', $form_title = 'Send Us a Message', $form_bg = '#ffffff', $primary_color = '', $text_color = '#1a1c1c' ) {
+		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text    = ! empty( $text_color ) ? esc_attr( $text_color ) : '#1a1c1c';
 		?>
 		<div class="dlm-contact-section mipallab-contact-section" style="padding: 80px 24px; font-family: 'Plus Jakarta Sans', sans-serif;">
@@ -1081,7 +1187,7 @@ final class DLM_Home_Widgets {
 						<div style="display: flex; flex-direction: column; gap: 20px;">
 							<?php if ( ! empty( $email ) ) : ?>
 								<div style="display: flex; align-items: center; gap: 16px;">
-									<div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(133, 83, 0, 0.1); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+									<div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-size: 20px;">
 										✉️
 									</div>
 									<div>
@@ -1093,7 +1199,7 @@ final class DLM_Home_Widgets {
 
 							<?php if ( ! empty( $phone ) ) : ?>
 								<div style="display: flex; align-items: center; gap: 16px;">
-									<div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(133, 83, 0, 0.1); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+									<div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-size: 20px;">
 										📞
 									</div>
 									<div>
@@ -1105,7 +1211,7 @@ final class DLM_Home_Widgets {
 
 							<?php if ( ! empty( $addr ) ) : ?>
 								<div style="display: flex; align-items: center; gap: 16px;">
-									<div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(133, 83, 0, 0.1); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+									<div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1); color: <?php echo esc_attr( $primary ); ?>; display: flex; align-items: center; justify-content: center; font-size: 20px;">
 										📍
 									</div>
 									<div>
@@ -1119,7 +1225,7 @@ final class DLM_Home_Widgets {
 
 					<!-- Right Interactive Form Column -->
 					<div class="dlm-motion-fade-up">
-						<form class="dlm-ajax-contact-form dlm-contact-form-el mipallab-ajax-contact-form mipallab-contact-form-el" method="post" style="background: <?php echo esc_attr( $form_bg ); ?>; padding: 36px 30px; border-radius: 24px; border: 1.5px solid rgba(133, 83, 0, 0.15); box-shadow: 0 15px 35px rgba(0,0,0,0.06);">
+						<form class="dlm-ajax-contact-form dlm-contact-form-el mipallab-ajax-contact-form mipallab-contact-form-el" method="post" style="background: <?php echo esc_attr( $form_bg ); ?>; padding: 36px 30px; border-radius: 24px; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15); box-shadow: 0 15px 35px rgba(0,0,0,0.06);">
 							<input type="hidden" name="action" value="dlm_contact_form_submit" />
 							<?php wp_nonce_field( 'dlm_contact_nonce', 'nonce' ); ?>
 							
@@ -1131,30 +1237,30 @@ final class DLM_Home_Widgets {
 
 							<div style="margin-bottom: 18px;">
 								<label style="display: block; font-size: 0.9rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>; margin-bottom: 6px;"><?php esc_html_e( 'Your Name', 'digital-library-membership' ); ?> *</label>
-								<input type="text" name="name" required placeholder="<?php esc_attr_e( 'e.g. John Doe', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(133, 83, 0, 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
+								<input type="text" name="name" required placeholder="<?php esc_attr_e( 'e.g. John Doe', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
 							</div>
 
 							<div style="margin-bottom: 18px;">
 								<label style="display: block; font-size: 0.9rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>; margin-bottom: 6px;"><?php esc_html_e( 'Email Address', 'digital-library-membership' ); ?> *</label>
-								<input type="email" name="email" required placeholder="<?php esc_attr_e( 'e.g. john@example.com', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(133, 83, 0, 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
+								<input type="email" name="email" required placeholder="<?php esc_attr_e( 'e.g. john@example.com', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
 							</div>
 
 							<div style="margin-bottom: 18px;">
 								<label style="display: block; font-size: 0.9rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>; margin-bottom: 6px;"><?php esc_html_e( 'Phone Number (Optional)', 'digital-library-membership' ); ?></label>
-								<input type="tel" name="phone" placeholder="<?php esc_attr_e( 'e.g. +1 (555) 000-1234', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(133, 83, 0, 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
+								<input type="tel" name="phone" placeholder="<?php esc_attr_e( 'e.g. +1 (555) 000-1234', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
 							</div>
 
 							<div style="margin-bottom: 18px;">
 								<label style="display: block; font-size: 0.9rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>; margin-bottom: 6px;"><?php esc_html_e( 'Subject', 'digital-library-membership' ); ?></label>
-								<input type="text" name="subject" placeholder="<?php esc_attr_e( 'e.g. Membership Inquiry / Book Question', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(133, 83, 0, 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
+								<input type="text" name="subject" placeholder="<?php esc_attr_e( 'e.g. Membership Inquiry / Book Question', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>;" />
 							</div>
 
 							<div style="margin-bottom: 24px;">
 								<label style="display: block; font-size: 0.9rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>; margin-bottom: 6px;"><?php esc_html_e( 'Message', 'digital-library-membership' ); ?> *</label>
-								<textarea name="message" rows="4" required placeholder="<?php esc_attr_e( 'How can we help you today?', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(133, 83, 0, 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>; resize: vertical;"></textarea>
+								<textarea name="message" rows="4" required placeholder="<?php esc_attr_e( 'How can we help you today?', 'digital-library-membership' ); ?>" style="width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2); font-family: inherit; font-size: 1rem; box-sizing: border-box; outline-color: <?php echo esc_attr( $primary ); ?>; resize: vertical;"></textarea>
 							</div>
 
-							<button type="submit" style="width: 100%; background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; padding: 14px; border: none; border-radius: 12px; font-weight: 800; font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(133, 83, 0, 0.25); transition: all 0.25s ease;">
+							<button type="submit" style="width: 100%; background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; padding: 14px; border: none; border-radius: 12px; font-weight: 800; font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.25); transition: all 0.25s ease;">
 								<span>✉️</span> <?php esc_html_e( 'Send Message', 'digital-library-membership' ); ?>
 							</button>
 
@@ -1174,7 +1280,7 @@ final class DLM_Home_Widgets {
 	public function render_contact_form_shortcode( $atts ) {
 		$atts = shortcode_atts(
 			array(
-				'primary_color' => '#855300',
+				'primary_color' => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'title'         => esc_html__( 'Send Us a Message', 'digital-library-membership' ),
 			),
 			$atts,
@@ -1211,8 +1317,8 @@ final class DLM_Home_Widgets {
 				'show_arrows'   => 'true',
 				'show_dots'     => 'true',
 				'container'     => 'boxed',
-				'bg_color'      => 'rgba(133, 83, 0, 0.08)',
-				'primary_color' => '#855300',
+				'bg_color'      => 'rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.08)',
+				'primary_color' => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'title_color'   => '#1a1c1c',
 			),
 			$atts,
@@ -1255,7 +1361,7 @@ final class DLM_Home_Widgets {
 							<div class="swiper-slide" style="box-sizing: border-box;">
 								<div class="dlm-hero-slide-grid">
 									<div class="dlm-motion-fade-up dlm-hero-slide-text">
-										<div class="dlm-hero-badge mipallab-hero-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(133, 83, 0, 0.12); color: <?php echo esc_attr( $atts['primary_color'] ); ?>; padding: 6px 16px; border-radius: 50px; font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 20px;">
+										<div class="dlm-hero-badge mipallab-hero-badge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); color: <?php echo esc_attr( $atts['primary_color'] ); ?>; padding: 6px 16px; border-radius: 50px; font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: 20px;">
 											<span>⭐</span> <?php echo esc_html( $slide['badge_text'] ); ?>
 										</div>
 										<h1 class="dlm-hero-title mipallab-hero-title" style="font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; color: <?php echo esc_attr( $atts['title_color'] ); ?>; line-height: 1.15; margin: 0 0 16px 0; letter-spacing: -0.5px;">
@@ -1272,7 +1378,7 @@ final class DLM_Home_Widgets {
 											<span><?php echo esc_html( $slide['rating'] ); ?></span>
 										</div>
 										<div class="dlm-hero-cta mipallab-hero-cta" style="display: flex; flex-wrap: wrap; gap: 16px;">
-											<a href="<?php echo esc_url( $slide['btn_read_link']['url'] ); ?>" style="background: <?php echo esc_attr( $atts['primary_color'] ); ?>; color: #ffffff; padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1.05rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 10px 25px rgba(133, 83, 0, 0.25);">
+											<a href="<?php echo esc_url( $slide['btn_read_link']['url'] ); ?>" style="background: <?php echo esc_attr( $atts['primary_color'] ); ?>; color: #ffffff; padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1.05rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 10px 25px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.25);">
 												📖 <?php echo esc_html( $slide['btn_read_text'] ); ?>
 											</a>
 											<a href="<?php echo esc_url( $slide['btn_secondary_link']['url'] ); ?>" style="background: transparent; color: <?php echo esc_attr( $atts['primary_color'] ); ?>; border: 2px solid <?php echo esc_attr( $atts['primary_color'] ); ?>; padding: 14px 28px; border-radius: 12px; font-weight: 700; font-size: 1.05rem; text-decoration: none; display: inline-flex; align-items: center;">
@@ -1282,7 +1388,7 @@ final class DLM_Home_Widgets {
 									</div>
 									<div class="dlm-hero-slide-cover" style="position: relative; text-align: center;">
 										<div class="dlm-motion-float" style="position: relative; display: inline-block;">
-											<div style="position: absolute; inset: -15px; background: radial-gradient(circle, rgba(133, 83, 0, 0.22), transparent 70%); border-radius: 30px; filter: blur(20px); z-index: 1;"></div>
+											<div style="position: absolute; inset: -15px; background: radial-gradient(circle, rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.22), transparent 70%); border-radius: 30px; filter: blur(20px); z-index: 1;"></div>
 											<img src="<?php echo esc_url( $slide['book_cover']['url'] ); ?>" alt="<?php echo esc_attr( $slide['title'] ); ?>" style="position: relative; z-index: 2; max-width: 100%; max-height: 480px; width: auto; object-fit: contain; border-radius: 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.2); transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);" loading="lazy" />
 										</div>
 									</div>
@@ -1311,8 +1417,8 @@ final class DLM_Home_Widgets {
 	/**
 	 * Render HTML for About Author (Self-Contained Engine)
 	 */
-	public static function render_about_author_html( $tag = 'MEET THE AUTHOR', $title = 'Avery Noble & Bridgeway Team', $bio = '', $photo_url = '', $stats = array(), $socials = array(), $bg_color = '#ffffff', $primary_color = '#855300', $text_color = '#1a1c1c' ) {
-		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : '#855300';
+	public static function render_about_author_html( $tag = 'MEET THE AUTHOR', $title = 'Avery Noble & Bridgeway Team', $bio = '', $photo_url = '', $stats = array(), $socials = array(), $bg_color = '#ffffff', $primary_color = '', $text_color = '#1a1c1c' ) {
+		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text    = ! empty( $text_color ) ? esc_attr( $text_color ) : '#1a1c1c';
 		$bg      = ! empty( $bg_color ) ? esc_attr( $bg_color ) : '#ffffff';
 		$photo   = ! empty( $photo_url ) ? esc_url( $photo_url ) : 'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-11.jpg';
@@ -1325,10 +1431,10 @@ final class DLM_Home_Widgets {
 					<!-- Author Image & Experience Badge -->
 					<div class="dlm-motion-fade-up" style="position: relative; text-align: center;">
 						<div style="position: relative; display: inline-block;">
-							<div style="position: absolute; inset: -15px; background: radial-gradient(circle, rgba(133, 83, 0, 0.15), transparent 70%); border-radius: 30px; filter: blur(20px); z-index: 1;"></div>
+							<div style="position: absolute; inset: -15px; background: radial-gradient(circle, rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15), transparent 70%); border-radius: 30px; filter: blur(20px); z-index: 1;"></div>
 							<img src="<?php echo esc_url( $photo ); ?>" alt="<?php echo esc_attr( $title ); ?>" style="position: relative; z-index: 2; width: 100%; max-width: 380px; height: 440px; object-fit: cover; border-radius: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.12);" loading="lazy" />
 							
-							<div style="position: absolute; bottom: 20px; right: -10px; z-index: 3; background: #ffffff; padding: 14px 22px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); border: 1px solid rgba(133, 83, 0, 0.15); text-align: left;">
+							<div style="position: absolute; bottom: 20px; right: -10px; z-index: 3; background: #ffffff; padding: 14px 22px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15); text-align: left;">
 								<div style="font-size: 1.4rem; font-weight: 900; color: <?php echo esc_attr( $primary ); ?>;">15+</div>
 								<div style="font-size: 0.85rem; font-weight: 700; color: <?php echo esc_attr( $text ); ?>;"><?php esc_html_e( 'Years Experience', 'digital-library-membership' ); ?></div>
 							</div>
@@ -1354,7 +1460,7 @@ final class DLM_Home_Widgets {
 						<!-- Highlights Grid -->
 						<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 30px;">
 							<?php foreach ( $stats as $stat ) : ?>
-								<div style="background: rgba(133, 83, 0, 0.05); padding: 16px; border-radius: 14px; border: 1px solid rgba(133, 83, 0, 0.1);">
+								<div style="background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.05); padding: 16px; border-radius: 14px; border: 1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1);">
 									<div style="font-size: 1.3rem; font-weight: 800; color: <?php echo esc_attr( $primary ); ?>;"><?php echo esc_html( $stat['stat_number'] ); ?></div>
 									<div style="font-size: 0.85rem; font-weight: 600; color: <?php echo esc_attr( $text ); ?>;"><?php echo esc_html( $stat['stat_label'] ); ?></div>
 								</div>
@@ -1367,7 +1473,7 @@ final class DLM_Home_Widgets {
 								<?php foreach ( $socials as $soc ) : 
 									$slink = ! empty( $soc['link']['url'] ) ? esc_url( $soc['link']['url'] ) : '#';
 								?>
-									<a href="<?php echo esc_url( $slink ); ?>" style="background: rgba(133, 83, 0, 0.1); color: <?php echo esc_attr( $primary ); ?>; padding: 10px 18px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+									<a href="<?php echo esc_url( $slink ); ?>" style="background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1); color: <?php echo esc_attr( $primary ); ?>; padding: 10px 18px; border-radius: 50px; font-weight: 700; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
 										<span><?php echo esc_html( $soc['icon_text'] ); ?></span> <?php echo esc_html( $soc['platform'] ); ?>
 									</a>
 								<?php endforeach; ?>
@@ -1406,8 +1512,7 @@ final class DLM_Home_Widgets {
 			'https://dev-bridgeway36.pantheonsite.io/wp-content/uploads/2026/07/unnamed-11.jpg',
 			$stats,
 			$social_links,
-			'#ffffff',
-			'#855300',
+			'#ffffff', get_option( 'dlm_color_primary', '#0b3a63' ),
 			'#1a1c1c'
 		);
 		return ob_get_clean();
@@ -1416,8 +1521,8 @@ final class DLM_Home_Widgets {
 	/**
 	 * Render HTML for Membership Plans (Self-Contained Engine)
 	 */
-	public static function render_plans_html( $section_tag = 'MEMBERSHIP ACCESS', $section_title = 'Choose Your Membership Plan', $section_desc = 'Unlock unlimited digital reading, downloadable PDFs, and exclusive research publications.', $plans = array(), $bg_color = 'rgba(133, 83, 0, 0.08)', $primary_color = '#855300', $text_color = '#1a1c1c' ) {
-		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : '#855300';
+	public static function render_plans_html( $section_tag = 'MEMBERSHIP ACCESS', $section_title = 'Choose Your Membership Plan', $section_desc = 'Unlock unlimited digital reading, downloadable PDFs, and exclusive research publications.', $plans = array(), $bg_color = 'rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.08)', $primary_color = '', $text_color = '#1a1c1c' ) {
+		$primary = ! empty( $primary_color ) ? esc_attr( $primary_color ) : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text    = ! empty( $text_color ) ? esc_attr( $text_color ) : '#1a1c1c';
 		?>
 		<div class="dlm-membership-section mipallab-membership-section" style="background-color: <?php echo esc_attr( $bg_color ); ?>; padding: 90px 24px; font-family: 'Plus Jakarta Sans', sans-serif;">
@@ -1425,7 +1530,7 @@ final class DLM_Home_Widgets {
 				
 				<div class="dlm-motion-fade-up" style="text-align: center; max-width: 680px; margin: 0 auto 50px auto;">
 					<?php if ( ! empty( $section_tag ) ) : ?>
-						<div style="display: inline-block; background: rgba(133, 83, 0, 0.12); color: <?php echo esc_attr( $primary ); ?>; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; padding: 6px 18px; border-radius: 50px; margin-bottom: 12px;">
+						<div style="display: inline-block; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); color: <?php echo esc_attr( $primary ); ?>; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; padding: 6px 18px; border-radius: 50px; margin-bottom: 12px;">
 							<?php echo esc_html( $section_tag ); ?>
 						</div>
 					<?php endif; ?>
@@ -1447,10 +1552,10 @@ final class DLM_Home_Widgets {
 						$btn_url  = ! empty( $plan['btn_link']['url'] ) ? esc_url( $plan['btn_link']['url'] ) : ( is_string( $plan['btn_link'] ?? '' ) ? esc_url( $plan['btn_link'] ) : '#checkout' );
 						$btn_text = ! empty( $plan['btn_text'] ) ? $plan['btn_text'] : esc_html__( 'Choose Plan', 'digital-library-membership' );
 					?>
-						<div class="dlm-plan-card mipallab-plan-card dlm-hover-lift mipallab-hover-lift <?php echo $is_feat ? 'featured' : ''; ?>" style="background: <?php echo $is_feat ? '#ffffff' : '#ffffff'; ?>; border-radius: 24px; padding: 40px 32px; border: <?php echo $is_feat ? '2.5px solid ' . esc_attr( $primary ) : '1px solid rgba(133, 83, 0, 0.15)'; ?>; box-shadow: <?php echo $is_feat ? '0 20px 45px rgba(133, 83, 0, 0.18)' : '0 10px 30px rgba(0,0,0,0.06)'; ?>; display: flex; flex-direction: column; position: relative;">
+						<div class="dlm-plan-card mipallab-plan-card dlm-hover-lift mipallab-hover-lift <?php echo $is_feat ? 'featured' : ''; ?>" style="background: <?php echo $is_feat ? '#ffffff' : '#ffffff'; ?>; border-radius: 24px; padding: 40px 32px; border: <?php echo $is_feat ? '2.5px solid ' . esc_attr( $primary ) : '1px solid rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15)'; ?>; box-shadow: <?php echo $is_feat ? '0 20px 45px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.18)' : '0 10px 30px rgba(0,0,0,0.06)'; ?>; display: flex; flex-direction: column; position: relative;">
 							
 							<?php if ( $is_feat && ! empty( $plan['badge_text'] ) ) : ?>
-								<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; font-size: 12px; font-weight: 800; letter-spacing: 1px; padding: 4px 16px; border-radius: 50px; box-shadow: 0 4px 12px rgba(133, 83, 0, 0.3);">
+								<div style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: <?php echo esc_attr( $primary ); ?>; color: #ffffff; font-size: 12px; font-weight: 800; letter-spacing: 1px; padding: 4px 16px; border-radius: 50px; box-shadow: 0 4px 12px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.3);">
 									<?php echo esc_html( $plan['badge_text'] ); ?>
 								</div>
 							<?php endif; ?>
@@ -1468,7 +1573,7 @@ final class DLM_Home_Widgets {
 								</span>
 							</div>
 
-							<div style="height: 1px; background: rgba(133, 83, 0, 0.12); margin-bottom: 24px;"></div>
+							<div style="height: 1px; background: rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.12); margin-bottom: 24px;"></div>
 
 							<ul style="list-style: none; padding: 0; margin: 0 0 36px 0; flex-grow: 1; display: flex; flex-direction: column; gap: 14px;">
 								<?php 
@@ -1484,7 +1589,7 @@ final class DLM_Home_Widgets {
 								<?php endforeach; ?>
 							</ul>
 
-							<a href="<?php echo esc_url( $btn_url ); ?>" style="background: <?php echo $is_feat ? esc_attr( $primary ) : 'rgba(133, 83, 0, 0.1)'; ?>; color: <?php echo $is_feat ? '#ffffff' : esc_attr( $primary ); ?>; padding: 14px 24px; border-radius: 12px; font-weight: 800; font-size: 1rem; text-decoration: none; text-align: center; display: block; box-shadow: <?php echo $is_feat ? '0 8px 20px rgba(133, 83, 0, 0.25)' : 'none'; ?>;">
+							<a href="<?php echo esc_url( $btn_url ); ?>" style="background: <?php echo $is_feat ? esc_attr( $primary ) : 'rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.1)'; ?>; color: <?php echo $is_feat ? '#ffffff' : esc_attr( $primary ); ?>; padding: 14px 24px; border-radius: 12px; font-weight: 800; font-size: 1rem; text-decoration: none; text-align: center; display: block; box-shadow: <?php echo $is_feat ? '0 8px 20px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.25)' : 'none'; ?>;">
 								<?php echo esc_html( $btn_text ); ?> →
 							</a>
 
@@ -1558,8 +1663,7 @@ final class DLM_Home_Widgets {
 			esc_html__( 'Choose Your Membership Plan', 'digital-library-membership' ),
 			esc_html__( 'Unlock unlimited digital reading, downloadable PDFs, and exclusive research publications.', 'digital-library-membership' ),
 			$plans,
-			'rgba(133, 83, 0, 0.08)',
-			'#855300',
+			'transparent', get_option( 'dlm_color_primary', '#0b3a63' ),
 			'#1a1c1c'
 		);
 		return ob_get_clean();

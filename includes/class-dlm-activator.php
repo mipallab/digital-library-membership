@@ -45,6 +45,7 @@ class DLM_Activator {
 			featured_order int(11) DEFAULT 0,
 			wc_product_id bigint(20) DEFAULT 0,
 			is_demo tinyint(1) DEFAULT 0,
+			allow_preview tinyint(1) DEFAULT 0,
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id)
 		) $charset_collate;";
@@ -333,11 +334,13 @@ class DLM_Activator {
 
 		// 1. Ensure updated_at column exists in dlm_transactions table on existing sites
 		$table_tx = $wpdb->prefix . 'dlm_transactions';
-		if ( $wpdb->get_var( $wpdb->prepare( "SHOW TABLES LIKE %s", $table_tx ) ) === $table_tx ) {
-			$col = $wpdb->get_results( $wpdb->prepare( "SHOW COLUMNS FROM %i LIKE %s", $table_tx, 'updated_at' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_tx ) ) === $table_tx ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$col = $wpdb->get_results( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table_tx, 'updated_at' ) );
 			if ( empty( $col ) ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
-				$wpdb->query( "ALTER TABLE `{$table_tx}` ADD `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`" );
+				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER `created_at`', $table_tx ) );
 			}
 		}
 

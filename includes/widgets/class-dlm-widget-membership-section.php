@@ -222,7 +222,7 @@ class DLM_Widget_Membership_Section extends \Elementor\Widget_Base {
 			array(
 				'label'   => esc_html__( 'Primary Color', 'digital-library-membership' ),
 				'type'    => \Elementor\Controls_Manager::COLOR,
-				'default' => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 			)
 		);
 
@@ -238,7 +238,7 @@ class DLM_Widget_Membership_Section extends \Elementor\Widget_Base {
 		$this->end_controls_section();
 	}
 
-	public static function render_plans_html( $section_tag = 'MEMBERSHIP ACCESS', $section_title = 'Choose Your Membership Plan', $section_desc = 'Unlock unlimited digital reading, downloadable PDFs, and exclusive research publications.', $plans = array(), $bg_color = 'rgba(133, 83, 0, 0.08)', $primary_color = '#855300', $text_color = '#1a1c1c' ) {
+	public static function render_plans_html( $section_tag = 'MEMBERSHIP ACCESS', $section_title = 'Choose Your Membership Plan', $section_desc = 'Unlock unlimited digital reading, downloadable PDFs, and exclusive research publications.', $plans = array(), $bg_color = 'rgba(133, 83, 0, 0.08)', $primary_color = '', $text_color = '#1a1c1c' ) {
 		DLM_Home_Widgets::render_plans_html( $section_tag, $section_title, $section_desc, $plans, $bg_color, $primary_color, $text_color );
 	}
 
@@ -249,7 +249,7 @@ class DLM_Widget_Membership_Section extends \Elementor\Widget_Base {
 		$section_title = ! empty( $settings['section_title'] ) ? $settings['section_title'] : '';
 		$section_desc  = ! empty( $settings['section_desc'] ) ? $settings['section_desc'] : '';
 		$bg_color      = ! empty( $settings['bg_color'] ) ? $settings['bg_color'] : 'rgba(133, 83, 0, 0.08)';
-		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : '#855300';
+		$primary_color = ! empty( $settings['primary_color'] ) ? $settings['primary_color'] : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text_color    = ! empty( $settings['text_color'] ) ? $settings['text_color'] : '#1a1c1c';
 
 		if ( 'dynamic' === $source ) {

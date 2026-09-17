@@ -159,6 +159,7 @@ function initModalSystem() {
         const featuredBtn1 = tr.attr('data-featured-btn1') || '';
         const featuredBtn2 = tr.attr('data-featured-btn2') || '';
         const featuredOrder = tr.attr('data-featured-order') || '0';
+        const allowPreview = tr.attr('data-allow-preview') === '1';
 
         jQuery('#edit-book-id').val(id);
         jQuery('#edit-book-title').val(title);
@@ -171,6 +172,7 @@ function initModalSystem() {
         jQuery('#edit-book-access-type').val(accessType);
         jQuery('#edit-book-price').val(price);
         jQuery('#edit-book-publish-date').val(publishDate);
+        jQuery('#edit-book-allow-preview').prop('checked', allowPreview);
 
         // Featured book fields
         jQuery('#edit-book-is-featured').prop('checked', isFeatured);
@@ -581,7 +583,7 @@ function initSettingsTabs() {
 
     window.switchSettingsTab = function(tabName) {
         // Toggle tab highlights
-        const tabIds = ['general', 'stripe', 'paypal', 'woocommerce', 'social', 'security', 'demo'];
+        const tabIds = ['general', 'stripe', 'paypal', 'woocommerce', 'social', 'security', 'demo', 'styling'];
         tabIds.forEach(id => {
             const btn = document.getElementById('tab-settings-' + id);
             const panel = document.getElementById('panel-settings-' + id);

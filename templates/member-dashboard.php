@@ -13,6 +13,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $user_id = get_current_user_id();
+
+// Active Brand Color Scheme
+$dlm_primary   = sanitize_hex_color( get_option( 'dlm_color_primary', '#0b3a63' ) ) ?: '#0b3a63';
+$dlm_secondary = sanitize_hex_color( get_option( 'dlm_color_secondary', '#123b5b' ) ) ?: '#123b5b';
+$dlm_accent    = sanitize_hex_color( get_option( 'dlm_color_accent', '#b28a49' ) ) ?: '#b28a49';
+$dlm_bg        = sanitize_hex_color( get_option( 'dlm_color_bg', '#f9f9f9' ) ) ?: '#f9f9f9';
+$dlm_ink       = sanitize_hex_color( get_option( 'dlm_color_ink', '#163d61' ) ) ?: '#163d61';
+$dlm_cream     = sanitize_hex_color( get_option( 'dlm_color_cream', '#fbf8f2' ) ) ?: '#fbf8f2';
 $is_logged_in = is_user_logged_in();
 
 $dlm_db = new DLM_DB();
@@ -171,16 +179,16 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 			theme: {
 				extend: {
 					"colors": {
-						"primary-fixed-dim": "#ffb95f",
+						"primary-fixed-dim": "<?php echo esc_js( $dlm_accent ); ?>",
 						"tertiary": "#00658b",
 						"on-surface-variant": "#534434",
 						"surface-container-lowest": "#ffffff",
 						"on-background": "#1a1c1c",
 						"tertiary-container": "#1abdff",
 						"on-error": "#ffffff",
-						"primary": "#855300",
+						"primary": "<?php echo esc_js( $dlm_primary ); ?>",
 						"surface-container-low": "#f3f3f3",
-						"primary-container": "#f59e0b",
+						"primary-container": "<?php echo esc_js( $dlm_accent ); ?>",
 						"on-secondary-fixed": "#1b1b1d",
 						"on-surface": "#1a1c1c",
 						"surface-container": "#eeeeee",
@@ -189,19 +197,19 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 						"on-secondary": "#ffffff",
 						"background": "#f9f9f9",
 						"on-error-container": "#93000a",
-						"on-primary-container": "#613b00",
+						"on-primary-container": "#ffffff",
 						"on-secondary-fixed-variant": "#474649",
 						"on-secondary-container": "#636264",
 						"tertiary-fixed-dim": "#7fd0ff",
 						"secondary-fixed-dim": "#c8c6c8",
 						"inverse-on-surface": "#f0f1f1",
-						"surface-tint": "#855300",
-						"primary-fixed": "#ffddb8",
+						"surface-tint": "<?php echo esc_js( $dlm_primary ); ?>",
+						"primary-fixed": "<?php echo esc_js( $dlm_accent ); ?>",
 						"surface-dim": "#dadada",
 						"inverse-surface": "#2f3131",
 						"surface-container-high": "#e8e8e8",
 						"error-container": "#ffdad6",
-						"secondary": "#5f5e60",
+						"secondary": "<?php echo esc_js( $dlm_secondary ); ?>",
 						"outline": "#867461",
 						"error": "#ba1a1a",
 						"on-tertiary-fixed": "#001e2d",
@@ -212,8 +220,8 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 						"on-primary": "#ffffff",
 						"outline-variant": "#d8c3ad",
 						"on-primary-fixed": "#2a1700",
-						"on-primary-fixed-variant": "#653e00",
-						"inverse-primary": "#ffb95f",
+						"on-primary-fixed-variant": "<?php echo esc_js( $dlm_primary ); ?>",
+						"inverse-primary": "<?php echo esc_js( $dlm_accent ); ?>",
 						"surface-bright": "#f9f9f9",
 						"on-tertiary": "#ffffff",
 						"surface": "#f9f9f9",
@@ -324,13 +332,13 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 			border-radius: 9999px;
 		}
 		::-webkit-scrollbar-thumb {
-			background: linear-gradient(180deg, #c7924c 0%, #855300 100%);
+			background: linear-gradient(180deg, var(--dlm-color-accent, <?php echo esc_attr( $dlm_accent ); ?>) 0%, var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) 100%);
 			border-radius: 9999px;
 			border: 2px solid #f7f3ee;
 			background-clip: padding-box;
 		}
 		::-webkit-scrollbar-thumb:hover {
-			background: linear-gradient(180deg, #f59e0b 0%, #613b00 100%);
+			background: linear-gradient(180deg, var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) 0%, var(--dlm-color-secondary, <?php echo esc_attr( $dlm_secondary ); ?>) 100%);
 			border: 2px solid #f7f3ee;
 			background-clip: padding-box;
 		}
@@ -344,22 +352,22 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 			border-radius: 9999px;
 		}
 		.custom-scrollbar::-webkit-scrollbar-thumb {
-			background: linear-gradient(180deg, #c7924c 0%, #855300 100%);
+			background: linear-gradient(180deg, var(--dlm-color-accent, <?php echo esc_attr( $dlm_accent ); ?>) 0%, var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) 100%);
 			border-radius: 9999px;
 			border: 1px solid rgba(255, 255, 255, 0.6);
 		}
 		.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-			background: linear-gradient(180deg, #f59e0b 0%, #613b00 100%);
+			background: linear-gradient(180deg, var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) 0%, var(--dlm-color-secondary, <?php echo esc_attr( $dlm_secondary ); ?>) 100%);
 		}
 
 		/* Firefox Scrollbars Support */
 		* {
 			scrollbar-width: thin;
-			scrollbar-color: #855300 #f7f3ee;
+			scrollbar-color: var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) #f7f3ee;
 		}
 		.custom-scrollbar {
 			scrollbar-width: thin;
-			scrollbar-color: #855300 rgba(216, 195, 173, 0.2);
+			scrollbar-color: var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) rgba(216, 195, 173, 0.2);
 		}
 
 		/* Vertical scrolling containment & hardware acceleration */
@@ -500,8 +508,8 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 		body.dlm-member-portal-body input[type="url"]:focus,
 		body.dlm-member-portal-body select:focus,
 		body.dlm-member-portal-body textarea:focus {
-			border-color: #855300 !important;
-			box-shadow: 0 0 0 2px rgba(133, 83, 0, 0.2) !important;
+			border-color: var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) !important;
+			box-shadow: 0 0 0 2px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.2) !important;
 		}
 		/* Force reset and protect all general button tags inside dashboard against Elementor overrides */
 		body.dlm-member-portal-body button {
@@ -531,7 +539,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 		body.dlm-member-portal-body a.bg-primary,
 		body.dlm-member-portal-body #spa-login-form button[type="submit"],
 		body.dlm-member-portal-body #spa-register-form button[type="submit"] {
-			background-color: #855300 !important;
+			background-color: var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) !important;
 			color: #ffffff !important;
 			border-radius: 0.75rem !important;
 			height: 3.5rem !important;
@@ -540,7 +548,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 			font-size: 0.875rem !important;
 			font-weight: 700 !important;
 			border: none !important;
-			box-shadow: 0 10px 15px -3px rgba(133, 83, 0, 0.15) !important;
+			box-shadow: 0 10px 15px -3px rgba(var(--dlm-primary-rgb, 11, 58, 99), 0.15) !important;
 			display: inline-flex !important;
 			align-items: center !important;
 			justify-content: center !important;
@@ -554,7 +562,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 		body.dlm-member-portal-body a.bg-primary:hover,
 		body.dlm-member-portal-body #spa-login-form button[type="submit"]:hover,
 		body.dlm-member-portal-body #spa-register-form button[type="submit"]:hover {
-			background-color: #613b00 !important;
+			background-color: var(--dlm-color-secondary, <?php echo esc_attr( $dlm_secondary ); ?>) !important;
 			opacity: 0.95 !important;
 			color: #ffffff !important;
 		}
@@ -591,7 +599,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 			display: inline-block !important;
 		}
 		body.dlm-member-portal-body #auth-tabs button.border-primary {
-			border-bottom: 2px solid #855300 !important;
+			border-bottom: 2px solid var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) !important;
 			color: #1a1c1c !important;
 			font-weight: 700 !important;
 		}
@@ -619,7 +627,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 		}
 		body.dlm-member-portal-body .method-btn.border-primary,
 		body.dlm-member-portal-body button.method-btn.border-primary {
-			border-color: #855300 !important;
+			border-color: var(--dlm-color-primary, <?php echo esc_attr( $dlm_primary ); ?>) !important;
 			border-width: 2px !important;
 		}
 
@@ -2017,7 +2025,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 				<!-- Right summary Column -->
 				<div class="lg:col-span-5">
 					<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-[24px] overflow-hidden shadow-sm sticky top-32">
-						<div class="relative h-48 w-full" style="background: linear-gradient(135deg, #855300 0%, #3e2600 100%);">
+						<div class="relative h-48 w-full" style="background: linear-gradient(135deg, <?php echo esc_attr( $dlm_primary ); ?> 0%, <?php echo esc_attr( $dlm_secondary ); ?> 100%);">
 							<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent"></div>
 							<div class="absolute bottom-6 left-6">
 								<span class="px-3 py-1 bg-primary text-white text-[11px] font-bold rounded-full mb-2 inline-block">SECURE GATEWAY</span>
@@ -3253,7 +3261,7 @@ $ajax_url = admin_url( 'admin-ajax.php' );
 					'transition:all .3s ease-out', 'max-width:90vw', 'text-align:center', 'line-height:1.4'
 				].join(';');
 				if (opts.accent) {
-					el.style.background = '#855300';
+					el.style.background = '<?php echo esc_js( $dlm_primary ); ?>';
 				}
 				root.appendChild(el);
 				requestAnimationFrame(() => {

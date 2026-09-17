@@ -258,7 +258,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 			array(
 				'label'   => esc_html__( 'Primary Accent Color', 'digital-library-membership' ),
 				'type'    => \Elementor\Controls_Manager::COLOR,
-				'default' => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 			)
 		);
 
@@ -340,7 +340,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Arrow Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-swiper-nav-btn' => 'color: {{VALUE}};',
 				),
@@ -397,7 +397,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Background Color (Hover)', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-swiper-nav-btn:hover' => 'background-color: {{VALUE}};',
 				),
@@ -409,7 +409,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Border Color (Hover)', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .dlm-swiper-nav-btn:hover' => 'border-color: {{VALUE}};',
 				),
@@ -440,7 +440,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Dots Inactive Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .swiper-pagination-bullet' => 'background-color: {{VALUE}};',
 				),
@@ -452,7 +452,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 			array(
 				'label'     => esc_html__( 'Dots Active Color', 'digital-library-membership' ),
 				'type'      => \Elementor\Controls_Manager::COLOR,
-				'default'   => '#855300',
+				'default'   => get_option( 'dlm_color_primary', '#0b3a63' ),
 				'selectors' => array(
 					'{{WRAPPER}} .swiper-pagination-bullet-active' => 'background-color: {{VALUE}};',
 				),
@@ -493,7 +493,7 @@ class DLM_Widget_Library_Carousel extends \Elementor\Widget_Base {
 		$display_mode   = ! empty( $settings['display_mode'] ) ? $settings['display_mode'] : 'carousel';
 
 		$bg_color       = ! empty( $settings['bg_color'] ) ? esc_attr( $settings['bg_color'] ) : 'rgba(133, 83, 0, 0.04)';
-		$primary_color  = ! empty( $settings['primary_color'] ) ? esc_attr( $settings['primary_color'] ) : '#855300';
+		$primary_color  = ! empty( $settings['primary_color'] ) ? esc_attr( $settings['primary_color'] ) : get_option( 'dlm_color_primary', '#0b3a63' );
 		$text_color     = ! empty( $settings['text_color'] ) ? esc_attr( $settings['text_color'] ) : '#1a1c1c';
 
 		$slides_desktop = ! empty( $settings['slides_per_view'] ) ? intval( $settings['slides_per_view'] ) : 3;

@@ -52,7 +52,7 @@ $public_nonce = wp_create_nonce( 'dlm_public_nonce' );
 			<p class="subtitle">Quick setup to configure your digital publication portal.</p>
 		</div>
 
-		<!-- Progress Bar (4 Steps) -->
+		<!-- Progress Bar (5 Steps) -->
 		<div class="dlm-progress-bar-container">
 			<div class="dlm-progress-steps">
 				<div class="step-node active" data-step="1">
@@ -67,11 +67,16 @@ $public_nonce = wp_create_nonce( 'dlm_public_nonce' );
 				<div class="step-line" id="line-2-3"></div>
 				<div class="step-node" data-step="3">
 					<div class="node-circle">3</div>
-					<span class="node-label">Legal</span>
+					<span class="node-label">Brand & Colors</span>
 				</div>
 				<div class="step-line" id="line-3-4"></div>
 				<div class="step-node" data-step="4">
 					<div class="node-circle">4</div>
+					<span class="node-label">Legal</span>
+				</div>
+				<div class="step-line" id="line-4-5"></div>
+				<div class="step-node" data-step="5">
+					<div class="node-circle">5</div>
 					<span class="node-label">Security</span>
 				</div>
 			</div>
@@ -183,8 +188,148 @@ $public_nonce = wp_create_nonce( 'dlm_public_nonce' );
 				</div>
 			</div>
 
-			<!-- Step 3: Legal Pages -->
+			<!-- Step 3: Brand & Color Scheme -->
 			<div class="setup-step-pane" id="pane-step-3">
+				<h2><?php esc_html_e( 'Brand Palette & Visual Theme', 'digital-library-membership' ); ?></h2>
+				<p class="pane-description"><?php esc_html_e( 'Choose a curated aesthetic palette or configure custom colors for your library. These colors synchronize platform-wide across book cards, widgets, and the member account dashboard.', 'digital-library-membership' ); ?></p>
+
+				<!-- Palette Presets Selection -->
+				<div class="setup-brand-presets-title">
+					<strong><i class="fa-solid fa-palette"></i> <?php esc_html_e( '1-Click Preset Palettes', 'digital-library-membership' ); ?></strong>
+				</div>
+				<div class="setup-palettes-grid">
+					<div class="setup-palette-card active" data-primary="#0b3a63" data-secondary="#123b5b" data-accent="#b28a49" data-bg="#ffffff" data-ink="#163d61" data-cream="#fbf8f2">
+						<div class="palette-swatches">
+							<span style="background: #0b3a63;"></span>
+							<span style="background: #123b5b;"></span>
+							<span style="background: #b28a49;"></span>
+							<span style="background: #fbf8f2;"></span>
+						</div>
+						<div class="palette-info">
+							<strong>Bridgeway Classic</strong>
+							<span>Navy, Slate & Gold</span>
+						</div>
+					</div>
+
+					<div class="setup-palette-card" data-primary="#855300" data-secondary="#613b00" data-accent="#f59e0b" data-bg="#fdfcfb" data-ink="#2b1a00" data-cream="#fef8ee">
+						<div class="palette-swatches">
+							<span style="background: #855300;"></span>
+							<span style="background: #613b00;"></span>
+							<span style="background: #f59e0b;"></span>
+							<span style="background: #fef8ee;"></span>
+						</div>
+						<div class="palette-info">
+							<strong>Warm Amber & Espresso</strong>
+							<span>Amber & Golden Sun</span>
+						</div>
+					</div>
+
+					<div class="setup-palette-card" data-primary="#1a1c1c" data-secondary="#2f3131" data-accent="#00658b" data-bg="#f9f9f9" data-ink="#1a1c1c" data-cream="#f0f1f1">
+						<div class="palette-swatches">
+							<span style="background: #1a1c1c;"></span>
+							<span style="background: #2f3131;"></span>
+							<span style="background: #00658b;"></span>
+							<span style="background: #f0f1f1;"></span>
+						</div>
+						<div class="palette-info">
+							<strong>Modern Dark Ink</strong>
+							<span>Obsidian & Deep Cyan</span>
+						</div>
+					</div>
+
+					<div class="setup-palette-card" data-primary="#0d5c3a" data-secondary="#073d26" data-accent="#c29b38" data-bg="#f7faf8" data-ink="#0d2b1d" data-cream="#edf5f0">
+						<div class="palette-swatches">
+							<span style="background: #0d5c3a;"></span>
+							<span style="background: #073d26;"></span>
+							<span style="background: #c29b38;"></span>
+							<span style="background: #edf5f0;"></span>
+						</div>
+						<div class="palette-info">
+							<strong>Emerald Forest</strong>
+							<span>Pine & Antique Brass</span>
+						</div>
+					</div>
+
+					<div class="setup-palette-card" data-primary="#3b28cc" data-secondary="#261a8a" data-accent="#e06d14" data-bg="#fcfbff" data-ink="#160e52" data-cream="#f4f0ff">
+						<div class="palette-swatches">
+							<span style="background: #3b28cc;"></span>
+							<span style="background: #261a8a;"></span>
+							<span style="background: #e06d14;"></span>
+							<span style="background: #f4f0ff;"></span>
+						</div>
+						<div class="palette-info">
+							<strong>Royal Indigo</strong>
+							<span>Indigo & Coral</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Custom Color Pickers Grid -->
+				<div class="setup-custom-colors-container">
+					<div class="setup-color-picker-item">
+						<label><?php esc_html_e( 'Primary Color', 'digital-library-membership' ); ?></label>
+						<div class="color-picker-input-wrap">
+							<input type="color" id="wizard-color-primary" value="<?php echo esc_attr( get_option( 'dlm_color_primary', '#0b3a63' ) ); ?>">
+							<input type="text" id="wizard-color-primary-text" value="<?php echo esc_attr( get_option( 'dlm_color_primary', '#0b3a63' ) ); ?>" maxlength="7">
+						</div>
+					</div>
+
+					<div class="setup-color-picker-item">
+						<label><?php esc_html_e( 'Secondary Navy', 'digital-library-membership' ); ?></label>
+						<div class="color-picker-input-wrap">
+							<input type="color" id="wizard-color-secondary" value="<?php echo esc_attr( get_option( 'dlm_color_secondary', '#123b5b' ) ); ?>">
+							<input type="text" id="wizard-color-secondary-text" value="<?php echo esc_attr( get_option( 'dlm_color_secondary', '#123b5b' ) ); ?>" maxlength="7">
+						</div>
+					</div>
+
+					<div class="setup-color-picker-item">
+						<label><?php esc_html_e( 'Accent / Gold', 'digital-library-membership' ); ?></label>
+						<div class="color-picker-input-wrap">
+							<input type="color" id="wizard-color-accent" value="<?php echo esc_attr( get_option( 'dlm_color_accent', '#b28a49' ) ); ?>">
+							<input type="text" id="wizard-color-accent-text" value="<?php echo esc_attr( get_option( 'dlm_color_accent', '#b28a49' ) ); ?>" maxlength="7">
+						</div>
+					</div>
+
+					<div class="setup-color-picker-item">
+						<label><?php esc_html_e( 'Background Canvas', 'digital-library-membership' ); ?></label>
+						<div class="color-picker-input-wrap">
+							<input type="color" id="wizard-color-bg" value="<?php echo esc_attr( get_option( 'dlm_color_bg', '#ffffff' ) ); ?>">
+							<input type="text" id="wizard-color-bg-text" value="<?php echo esc_attr( get_option( 'dlm_color_bg', '#ffffff' ) ); ?>" maxlength="7">
+						</div>
+					</div>
+				</div>
+
+				<!-- Live Synchronized Mini-Preview Box -->
+				<div class="setup-live-preview-box" id="wizard-live-preview">
+					<div class="preview-header">
+						<span><i class="fa-solid fa-eye"></i> <?php esc_html_e( 'Live Theme Preview (Real-Time Sync)', 'digital-library-membership' ); ?></span>
+						<span class="preview-badge" id="preview-badge"><?php esc_html_e( 'Featured Book', 'digital-library-membership' ); ?></span>
+					</div>
+					<div class="preview-content">
+						<div class="preview-book-demo">
+							<div class="preview-book-icon" id="preview-icon"><i class="fa-solid fa-book-open"></i></div>
+							<div class="preview-book-info">
+								<h4 id="preview-title">Digital Library Edition</h4>
+								<p id="preview-desc">Synchronized with Member Dashboard & Widgets</p>
+							</div>
+						</div>
+						<div class="preview-actions">
+							<button type="button" class="preview-btn-primary" id="preview-btn-p">Read Online</button>
+							<button type="button" class="preview-btn-accent" id="preview-btn-a">Membership</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="pane-actions flex-between">
+					<button class="dlm-wizard-btn btn-outline" id="btn-skip-step-3"><?php esc_html_e( 'Skip Step', 'digital-library-membership' ); ?></button>
+					<button class="dlm-wizard-btn btn-primary" id="btn-next-step-3">
+						<?php esc_html_e( 'Save & Continue', 'digital-library-membership' ); ?> <i class="fa-solid fa-arrow-right"></i>
+					</button>
+				</div>
+			</div>
+
+			<!-- Step 4: Legal Pages -->
+			<div class="setup-step-pane" id="pane-step-4">
 				<h2>Legal Page Preferences</h2>
 				<p class="pane-description">Select your Privacy Policy and Terms and Conditions pages. You can setup this in the admin dashboard later.</p>
 
@@ -209,15 +354,15 @@ $public_nonce = wp_create_nonce( 'dlm_public_nonce' );
 				</div>
 
 				<div class="pane-actions flex-between">
-					<button class="dlm-wizard-btn btn-outline" id="btn-skip-step-3">Skip Step</button>
-					<button class="dlm-wizard-btn btn-primary" id="btn-next-step-3">
+					<button class="dlm-wizard-btn btn-outline" id="btn-skip-step-4">Skip Step</button>
+					<button class="dlm-wizard-btn btn-primary" id="btn-next-step-4">
 						Save & Next <i class="fa-solid fa-arrow-right"></i>
 					</button>
 				</div>
 			</div>
 
-			<!-- Step 4: Google ReCAPTCHA & Demo Setup -->
-			<div class="setup-step-pane" id="pane-step-4">
+			<!-- Step 5: Google ReCAPTCHA & Demo Setup -->
+			<div class="setup-step-pane" id="pane-step-5">
 				<h2>Spam & Bot Protection</h2>
 				<p class="pane-description">Enable Google ReCAPTCHA to protect login, registration, and checkout forms from bot attacks. Get your keys from the <a href="https://www.google.com/recaptcha/admin/create" target="_blank" style="color: var(--primary-color); font-weight: bold; text-decoration: underline;">Google ReCAPTCHA Admin Console</a>. You can skip this and configure it later.</p>
 
@@ -285,7 +430,7 @@ $public_nonce = wp_create_nonce( 'dlm_public_nonce' );
 				</div>
 
 				<div class="pane-actions flex-between">
-					<button class="dlm-wizard-btn btn-outline" id="btn-skip-step-4">Skip & Finish</button>
+					<button class="dlm-wizard-btn btn-outline" id="btn-skip-step-5">Skip & Finish</button>
 					<button class="dlm-wizard-btn btn-primary" id="btn-finish-setup">
 						Complete Setup <i class="fa-solid fa-circle-check"></i>
 					</button>
@@ -783,12 +928,310 @@ $public_nonce = wp_create_nonce( 'dlm_public_nonce' );
 	cursor: default;
 	pointer-events: none;
 }
+
+/* Brand Palette Step 3 Styles */
+.setup-brand-presets-title {
+	margin-bottom: 12px;
+	font-size: 13px;
+	color: #2b1a00;
+}
+
+.setup-palettes-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 12px;
+	margin-bottom: 24px;
+}
+
+.setup-palette-card {
+	padding: 12px;
+	border-radius: 14px;
+	border: 2px solid #eadecc;
+	background: #ffffff;
+	cursor: pointer;
+	transition: all 0.25s ease;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.setup-palette-card:hover {
+	border-color: #0b3a63;
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+
+.setup-palette-card.active {
+	border-color: #0b3a63;
+	background: #f7faff;
+	box-shadow: 0 0 0 1px #0b3a63, 0 6px 18px rgba(11, 58, 99, 0.12);
+}
+
+.palette-swatches {
+	display: flex;
+	gap: 6px;
+	height: 22px;
+}
+
+.palette-swatches span {
+	flex: 1;
+	height: 100%;
+	border-radius: 6px;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.palette-info strong {
+	display: block;
+	font-size: 12.5px;
+	color: #2b1a00;
+	line-height: 1.2;
+}
+
+.palette-info span {
+	font-size: 11px;
+	color: #72604d;
+}
+
+.setup-custom-colors-container {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 14px;
+	margin-bottom: 24px;
+	padding: 16px;
+	background: #fdfcfb;
+	border: 1px solid #eadecc;
+	border-radius: 16px;
+}
+
+.setup-color-picker-item label {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	color: #72604d;
+	text-transform: uppercase;
+	margin-bottom: 6px;
+}
+
+.color-picker-input-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.color-picker-input-wrap input[type="color"] {
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	border: 1px solid #eadecc;
+	padding: 2px;
+	background: #ffffff;
+	cursor: pointer;
+}
+
+.color-picker-input-wrap input[type="text"] {
+	width: 100%;
+	padding: 8px 10px;
+	font-size: 12px;
+	font-family: monospace;
+	border: 1px solid #eadecc;
+	border-radius: 8px;
+	background: #ffffff;
+}
+
+/* Live Preview Box */
+.setup-live-preview-box {
+	background: #ffffff;
+	border: 1px solid #eadecc;
+	border-radius: 16px;
+	padding: 18px 20px;
+	margin-bottom: 25px;
+	box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+	transition: all 0.3s ease;
+}
+
+.setup-live-preview-box .preview-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 12px;
+	font-weight: 700;
+	color: #72604d;
+	margin-bottom: 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #f0e9df;
+}
+
+.setup-live-preview-box .preview-badge {
+	font-size: 10.5px;
+	font-weight: 800;
+	letter-spacing: 0.5px;
+	padding: 3px 10px;
+	border-radius: 20px;
+	color: #ffffff;
+	background: #b28a49;
+	transition: background 0.2s ease;
+}
+
+.setup-live-preview-box .preview-content {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.preview-book-demo {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.preview-book-icon {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	color: #ffffff;
+	background: #0b3a63;
+	transition: background 0.2s ease;
+}
+
+.preview-book-info h4 {
+	margin: 0 0 3px 0;
+	font-size: 14px;
+	font-weight: 800;
+	color: #0b3a63;
+	transition: color 0.2s ease;
+}
+
+.preview-book-info p {
+	margin: 0;
+	font-size: 11.5px;
+	color: #72604d;
+}
+
+.preview-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.preview-btn-primary {
+	padding: 8px 16px;
+	border-radius: 10px;
+	border: none;
+	font-size: 12px;
+	font-weight: 700;
+	color: #ffffff;
+	background: #0b3a63;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+
+.preview-btn-accent {
+	padding: 8px 16px;
+	border-radius: 10px;
+	border: none;
+	font-size: 12px;
+	font-weight: 700;
+	color: #ffffff;
+	background: #b28a49;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
 </style>
 
 <script>
 jQuery(document).ready(function($) {
 	const ajaxurl = '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>';
 	const nonce = '<?php echo esc_attr( $public_nonce ); ?>';
+
+	// Live Preview Updater
+	function updateWizardPreview() {
+		const primary = $('#wizard-color-primary').val() || '#0b3a63';
+		const accent = $('#wizard-color-accent').val() || '#b28a49';
+		const bg = $('#wizard-color-bg').val() || '#ffffff';
+
+		$('#preview-icon').css('background', primary);
+		$('#preview-title').css('color', primary);
+		$('#preview-btn-p').css('background', primary);
+		$('#preview-badge').css('background', accent);
+		$('#preview-btn-a').css('background', accent);
+		$('#wizard-live-preview').css('background', bg);
+	}
+
+	// Initialize preview
+	updateWizardPreview();
+
+	// Color pickers synchronization
+	$('#wizard-color-primary').on('input', function() {
+		$('#wizard-color-primary-text').val(this.value);
+		updateWizardPreview();
+	});
+	$('#wizard-color-primary-text').on('input change', function() {
+		if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+			$('#wizard-color-primary').val(this.value);
+			updateWizardPreview();
+		}
+	});
+
+	$('#wizard-color-secondary').on('input', function() {
+		$('#wizard-color-secondary-text').val(this.value);
+	});
+	$('#wizard-color-secondary-text').on('input change', function() {
+		if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+			$('#wizard-color-secondary').val(this.value);
+		}
+	});
+
+	$('#wizard-color-accent').on('input', function() {
+		$('#wizard-color-accent-text').val(this.value);
+		updateWizardPreview();
+	});
+	$('#wizard-color-accent-text').on('input change', function() {
+		if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+			$('#wizard-color-accent').val(this.value);
+			updateWizardPreview();
+		}
+	});
+
+	$('#wizard-color-bg').on('input', function() {
+		$('#wizard-color-bg-text').val(this.value);
+		updateWizardPreview();
+	});
+	$('#wizard-color-bg-text').on('input change', function() {
+		if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+			$('#wizard-color-bg').val(this.value);
+			updateWizardPreview();
+		}
+	});
+
+	// Preset Palettes click
+	$(document).on('click', '.setup-palette-card', function() {
+		$('.setup-palette-card').removeClass('active');
+		$(this).addClass('active');
+
+		const primary = $(this).data('primary');
+		const secondary = $(this).data('secondary');
+		const accent = $(this).data('accent');
+		const bg = $(this).data('bg');
+
+		$('#wizard-color-primary').val(primary);
+		$('#wizard-color-primary-text').val(primary);
+
+		$('#wizard-color-secondary').val(secondary);
+		$('#wizard-color-secondary-text').val(secondary);
+
+		$('#wizard-color-accent').val(accent);
+		$('#wizard-color-accent-text').val(accent);
+
+		$('#wizard-color-bg').val(bg);
+		$('#wizard-color-bg-text').val(bg);
+
+		updateWizardPreview();
+	});
 
 	// Step 1: Pages Confirmation
 	$('#btn-next-step-1').on('click', function() {
@@ -860,10 +1303,60 @@ jQuery(document).ready(function($) {
 		$('.step-node[data-step="3"]').addClass('active');
 		$('#pane-step-2').removeClass('active');
 		$('#pane-step-3').addClass('active');
+		updateWizardPreview();
 	}
 
-	// Step 3: Legal Pages Save
+	// Step 3: Brand & Color Scheme Save
 	$('#btn-next-step-3').on('click', function() {
+		const btn = $(this);
+		const primary = $('#wizard-color-primary').val();
+		const secondary = $('#wizard-color-secondary').val();
+		const accent = $('#wizard-color-accent').val();
+		const bg = $('#wizard-color-bg').val();
+		const activePalette = $('.setup-palette-card.active');
+		const ink = activePalette.length ? activePalette.data('ink') : '';
+		const cream = activePalette.length ? activePalette.data('cream') : '';
+
+		btn.prop('disabled', true).html('<i class="fa-solid fa-circle-notch fa-spin"></i> Applying...');
+
+		$.post(ajaxurl, {
+			action: 'dlm_save_setup_wizard',
+			nonce: nonce,
+			step: 'brand',
+			color_primary: primary,
+			color_secondary: secondary,
+			color_accent: accent,
+			color_bg: bg,
+			color_ink: ink,
+			color_cream: cream
+		}, function(res) {
+			if (res.success) {
+				goToStep4();
+			} else {
+				alert(res.data.message || 'Error occurred saving brand colors.');
+				btn.prop('disabled', false).html('Save & Continue <i class="fa-solid fa-arrow-right"></i>');
+			}
+		}).fail(function() {
+			goToStep4();
+		});
+	});
+
+	// Step 3: Brand Skip
+	$('#btn-skip-step-3').on('click', function() {
+		goToStep4();
+	});
+
+	function goToStep4() {
+		$('.step-node[data-step="3"]').removeClass('active').addClass('completed');
+		$('#line-3-4').addClass('completed');
+		
+		$('.step-node[data-step="4"]').addClass('active');
+		$('#pane-step-3').removeClass('active');
+		$('#pane-step-4').addClass('active');
+	}
+
+	// Step 4: Legal Pages Save
+	$('#btn-next-step-4').on('click', function() {
 		const btn = $(this);
 		const privacyVal = $('#setup-privacy-page').val();
 		const termsVal = $('#setup-terms-page').val();
@@ -878,7 +1371,7 @@ jQuery(document).ready(function($) {
 			terms_page_id: termsVal
 		}, function(res) {
 			if (res.success) {
-				goToStep4();
+				goToStep5();
 			} else {
 				alert(res.data.message || 'Error occurred saving settings.');
 				btn.prop('disabled', false).html('Save & Next <i class="fa-solid fa-arrow-right"></i>');
@@ -886,21 +1379,21 @@ jQuery(document).ready(function($) {
 		});
 	});
 
-	// Step 3: Legal Pages Skip
-	$('#btn-skip-step-3').on('click', function() {
-		goToStep4();
+	// Step 4: Legal Pages Skip
+	$('#btn-skip-step-4').on('click', function() {
+		goToStep5();
 	});
 
-	function goToStep4() {
-		$('.step-node[data-step="3"]').removeClass('active').addClass('completed');
-		$('#line-3-4').addClass('completed');
+	function goToStep5() {
+		$('.step-node[data-step="4"]').removeClass('active').addClass('completed');
+		$('#line-4-5').addClass('completed');
 		
-		$('.step-node[data-step="4"]').addClass('active');
-		$('#pane-step-3').removeClass('active');
-		$('#pane-step-4').addClass('active');
+		$('.step-node[data-step="5"]').addClass('active');
+		$('#pane-step-4').removeClass('active');
+		$('#pane-step-5').addClass('active');
 	}
 
-	// Step 4: Complete Setup
+	// Step 5: Complete Setup
 	$('#btn-finish-setup').on('click', function() {
 		const btn = $(this);
 		const recaptchaVer = $('#setup-recaptcha-version').val();
@@ -932,8 +1425,8 @@ jQuery(document).ready(function($) {
 		});
 	});
 
-	// Step 4: Skip & Finish
-	$('#btn-skip-step-4').on('click', function() {
+	// Step 5: Skip & Finish
+	$('#btn-skip-step-5').on('click', function() {
 		const btn = $(this);
 		const importDemo = $('#setup-import-demo-toggle').is(':checked') ? 1 : 0;
 
@@ -957,7 +1450,7 @@ jQuery(document).ready(function($) {
 	});
 
 	function finishSetup() {
-		$('.step-node[data-step="4"]').removeClass('active').addClass('completed');
+		$('.step-node[data-step="5"]').removeClass('active').addClass('completed');
 		window.location.href = '<?php echo esc_url( admin_url( 'admin.php?page=dlm-library' ) ); ?>';
 	}
 });

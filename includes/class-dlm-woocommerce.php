@@ -854,7 +854,9 @@ class DLM_WooCommerce {
 			$order_id = 0;
 			if ( isset( $wp->query_vars['order-received'] ) ) {
 				$order_id = absint( $wp->query_vars['order-received'] );
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only checkout return query parameter.
 			} elseif ( isset( $_GET['order_id'] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only checkout return query parameter.
 				$order_id = absint( $_GET['order_id'] );
 			}
 

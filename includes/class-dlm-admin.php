@@ -134,6 +134,58 @@ class DLM_Admin {
 			'dlm_apple_team_id',
 			'dlm_apple_key_id',
 			'dlm_delete_data_on_uninstall',
+			// Global Brand Colors
+			'dlm_color_primary',
+			'dlm_color_secondary',
+			'dlm_color_accent',
+			'dlm_color_ink',
+			'dlm_color_cream',
+			'dlm_color_mist',
+			'dlm_color_line',
+			'dlm_color_bg',
+			// Global Typography
+			'dlm_font_family_heading',
+			'dlm_font_family_body',
+			// Headings Colors & Sizes
+			'dlm_h1_color',
+			'dlm_h1_size',
+			'dlm_h2_color',
+			'dlm_h2_size',
+			'dlm_h3_color',
+			'dlm_h3_size',
+			'dlm_h4_color',
+			'dlm_h4_size',
+			'dlm_h5_color',
+			'dlm_h5_size',
+			'dlm_h6_color',
+			'dlm_h6_size',
+			// Paragraph & Links
+			'dlm_paragraph_color',
+			'dlm_paragraph_size',
+			'dlm_link_color',
+			'dlm_link_hover_color',
+			// Buttons
+			'dlm_btn_primary_bg',
+			'dlm_btn_primary_text',
+			'dlm_btn_primary_radius',
+			'dlm_btn_secondary_border',
+			'dlm_btn_secondary_text',
+			'dlm_btn_gold_bg',
+			'dlm_btn_gold_text',
+			// Library Catalog & Book Cards
+			'dlm_lib_card_bg',
+			'dlm_lib_card_border',
+			'dlm_lib_card_radius',
+			'dlm_lib_title_color',
+			'dlm_lib_title_size',
+			'dlm_lib_author_color',
+			'dlm_lib_badge_bg',
+			'dlm_lib_badge_text',
+			'dlm_lib_cover_height',
+			'dlm_lib_btn_bg',
+			'dlm_lib_btn_text',
+			'dlm_lib_filter_bg',
+			'dlm_lib_filter_border',
 		);
 
 		foreach ( $settings as $opt ) {
@@ -225,6 +277,39 @@ class DLM_Admin {
 			// Step 1: Pages are automatically verified and created. 
 			// We just verify they exist.
 			wp_send_json_success( array( 'message' => __( 'Pages verified and active.', 'digital-library-membership' ) ) );
+		} elseif ( $step === 'brand' ) {
+			// Step: Brand & Color Scheme
+			$primary   = ! empty( $_POST['color_primary'] ) ? sanitize_hex_color( wp_unslash( $_POST['color_primary'] ) ) : '';
+			$secondary = ! empty( $_POST['color_secondary'] ) ? sanitize_hex_color( wp_unslash( $_POST['color_secondary'] ) ) : '';
+			$accent    = ! empty( $_POST['color_accent'] ) ? sanitize_hex_color( wp_unslash( $_POST['color_accent'] ) ) : '';
+			$bg        = ! empty( $_POST['color_bg'] ) ? sanitize_hex_color( wp_unslash( $_POST['color_bg'] ) ) : '';
+			$ink       = ! empty( $_POST['color_ink'] ) ? sanitize_hex_color( wp_unslash( $_POST['color_ink'] ) ) : '';
+			$cream     = ! empty( $_POST['color_cream'] ) ? sanitize_hex_color( wp_unslash( $_POST['color_cream'] ) ) : '';
+
+			if ( $primary ) {
+				update_option( 'dlm_color_primary', $primary );
+				update_option( 'dlm_btn_primary_bg', $primary );
+				update_option( 'dlm_lib_btn_bg', $primary );
+			}
+			if ( $secondary ) {
+				update_option( 'dlm_color_secondary', $secondary );
+			}
+			if ( $accent ) {
+				update_option( 'dlm_color_accent', $accent );
+				update_option( 'dlm_btn_gold_bg', $accent );
+				update_option( 'dlm_lib_badge_bg', $accent );
+			}
+			if ( $bg ) {
+				update_option( 'dlm_color_bg', $bg );
+			}
+			if ( $ink ) {
+				update_option( 'dlm_color_ink', $ink );
+			}
+			if ( $cream ) {
+				update_option( 'dlm_color_cream', $cream );
+			}
+
+			wp_send_json_success( array( 'message' => __( 'Brand color scheme successfully saved!', 'digital-library-membership' ) ) );
 		} elseif ( $step === 'legal' ) {
 			// Step 2: Legal Pages settings
 			$privacy_policy_id = isset( $_POST['privacy_policy_page_id'] ) ? intval( $_POST['privacy_policy_page_id'] ) : 0;
@@ -605,7 +690,7 @@ class DLM_Admin {
 		$access_type  = isset( $_POST['access_type'] ) ? sanitize_text_field( wp_unslash( $_POST['access_type'] ) ) : 'subscription_only';
 		$price        = isset( $_POST['price'] ) ? floatval( $_POST['price'] ) : 0.00;
 		$raw_publish_date = ! empty( $_POST['publish_date'] ) ? sanitize_text_field( wp_unslash( $_POST['publish_date'] ) ) : '';
-		$publish_date = ! empty( $raw_publish_date ) ? date( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $raw_publish_date ) ) ) : null;
+		$publish_date = ! empty( $raw_publish_date ) ? gmdate( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $raw_publish_date ) ) ) : null;
 		$is_featured    = ! empty( $_POST['is_featured'] ) ? 1 : 0;
 		$featured_title = isset( $_POST['featured_title'] ) ? sanitize_text_field( wp_unslash( $_POST['featured_title'] ) ) : '';
 		$featured_desc  = isset( $_POST['featured_description'] ) ? wp_kses_post( wp_unslash( $_POST['featured_description'] ) ) : null;
@@ -645,6 +730,7 @@ class DLM_Admin {
 			'featured_button_1_label' => $btn1_label,
 			'featured_button_2_label' => $btn2_label,
 			'featured_order'          => $featured_order,
+			'allow_preview'           => ! empty( $_POST['allow_preview'] ) ? 1 : 0,
 		);
 
 		$book_id = $this->db->insert_book( $book_data );
@@ -703,7 +789,7 @@ class DLM_Admin {
 		$access_type  = isset( $_POST['access_type'] ) ? sanitize_text_field( wp_unslash( $_POST['access_type'] ) ) : 'subscription_only';
 		$price        = isset( $_POST['price'] ) ? floatval( $_POST['price'] ) : 0.00;
 		$raw_publish_date = ! empty( $_POST['publish_date'] ) ? sanitize_text_field( wp_unslash( $_POST['publish_date'] ) ) : '';
-		$publish_date = ! empty( $raw_publish_date ) ? date( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $raw_publish_date ) ) ) : null;
+		$publish_date = ! empty( $raw_publish_date ) ? gmdate( 'Y-m-d H:i:s', strtotime( str_replace( 'T', ' ', $raw_publish_date ) ) ) : null;
 		$is_featured    = ! empty( $_POST['is_featured'] ) ? 1 : 0;
 		$featured_title = isset( $_POST['featured_title'] ) ? sanitize_text_field( wp_unslash( $_POST['featured_title'] ) ) : '';
 		$featured_desc  = isset( $_POST['featured_description'] ) ? wp_kses_post( wp_unslash( $_POST['featured_description'] ) ) : null;
@@ -745,6 +831,7 @@ class DLM_Admin {
 			'featured_button_1_label' => $btn1_label,
 			'featured_button_2_label' => $btn2_label,
 			'featured_order'          => $featured_order,
+			'allow_preview'           => ! empty( $_POST['allow_preview'] ) ? 1 : 0,
 		);
 
 		// Check if a new file was uploaded or existing file marked for removal

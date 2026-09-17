@@ -110,6 +110,10 @@ class DLM_Public {
 			}
 		}
 
+		$primary   = get_option( 'dlm_primary_color', '#855318' );
+		$secondary = get_option( 'dlm_secondary_color', '#725a42' );
+		$accent    = get_option( 'dlm_accent_color', '#705b40' );
+
 		ob_start();
 		?>
 		<script id="tailwind-config">
@@ -132,12 +136,12 @@ class DLM_Public {
 								"primary-fixed-dim": "#fdb965",
 								"inverse-on-surface": "#f0f1f1",
 								"error-container": "#ffdad6",
-								"secondary": "#5f5e60",
+								"secondary": "<?php echo esc_js( $secondary ); ?>",
 								"tertiary": "#004c6a",
 								"on-secondary-fixed-variant": "#474648",
 								"tertiary-fixed-dim": "#88cffa",
 								"surface-container-high": "#e8e8e8",
-								"surface-tint": "#855300",
+								"surface-tint": "<?php echo esc_js( $primary ); ?>",
 								"primary-fixed": "#ffddb8",
 								"surface-container-highest": "#e2e2e2",
 								"background": "#f9f9f9",
@@ -145,7 +149,7 @@ class DLM_Public {
 								"surface-variant": "#e2e2e2",
 								"on-surface-amber": "#613b00",
 								"surface-container-lowest": "#ffffff",
-								"primary": "#653e00",
+								"primary": "<?php echo esc_js( $primary ); ?>",
 								"tertiary-fixed": "#c5e7ff",
 								"inverse-surface": "#2f3131",
 								"secondary-fixed": "#e5e2e4",
@@ -153,7 +157,7 @@ class DLM_Public {
 								"surface-container": "#eeeeee",
 								"secondary-container": "#e2dfe1",
 								"on-secondary-container": "#636264",
-								"primary-container": "#855300",
+								"primary-container": "<?php echo esc_js( $accent ); ?>",
 								"on-primary-container": "#ffd09a",
 								"surface": "#f9f9f9",
 								"inverse-primary": "#fdb965",
@@ -162,7 +166,7 @@ class DLM_Public {
 								"on-tertiary-container": "#addeff",
 								"surface-bright": "#f9f9f9",
 								"outline-variant": "#d5c4b2",
-								"on-primary-fixed-variant": "#653e00",
+								"on-primary-fixed-variant": "<?php echo esc_js( $primary ); ?>",
 								"on-primary-fixed": "#2a1700",
 								"on-error": "#ffffff",
 								"on-primary": "#ffffff",
@@ -1218,9 +1222,12 @@ class DLM_Public {
 	}
 
 	/**
-	 * Simple Login / Registration prompt for non-logged-in visitors
+	 * Simple Login / Registration prompt for visitors
+	 *
+	 * @param string $default_tab 'login' or 'register'
 	 */
-	public function get_login_prompt_html() {
+	public function get_login_prompt_html( $default_tab = 'login' ) {
+		$is_register = ( 'register' === $default_tab );
 		ob_start();
 		?>
 		<div class="dlm-auth-container-wrapper relative z-10 w-full max-w-[480px] mx-auto">
@@ -1239,13 +1246,13 @@ class DLM_Public {
 
 					<!-- Auth Mode Tabs (Sign In / Register) -->
 					<div class="dlm-auth-mode-tabs flex bg-[#eeeeee] p-1 rounded-xl gap-1">
-						<button type="button" class="dlm-auth-tab-btn active px-3 py-1.5 rounded-lg text-[12px] font-semibold text-[#5f5e60] transition-all cursor-pointer" data-tab="login"><?php esc_html_e( 'Sign In', 'digital-library-membership' ); ?></button>
-						<button type="button" class="dlm-auth-tab-btn px-3 py-1.5 rounded-lg text-[12px] font-semibold text-[#5f5e60] transition-all cursor-pointer" data-tab="register"><?php esc_html_e( 'Register', 'digital-library-membership' ); ?></button>
+						<button type="button" class="dlm-auth-tab-btn <?php echo ! $is_register ? 'active' : ''; ?> px-3 py-1.5 rounded-lg text-[12px] font-semibold text-[#5f5e60] transition-all cursor-pointer" data-tab="login"><?php esc_html_e( 'Sign In', 'digital-library-membership' ); ?></button>
+						<button type="button" class="dlm-auth-tab-btn <?php echo $is_register ? 'active' : ''; ?> px-3 py-1.5 rounded-lg text-[12px] font-semibold text-[#5f5e60] transition-all cursor-pointer" data-tab="register"><?php esc_html_e( 'Register', 'digital-library-membership' ); ?></button>
 					</div>
 				</div>
 
 				<!-- LOGIN PANEL -->
-				<div class="dlm-auth-panel" id="panel-login">
+				<div class="dlm-auth-panel" id="panel-login" <?php echo $is_register ? 'style="display:none;"' : ''; ?>>
 					<header class="mb-6">
 						<h1 class="text-[28px] md:text-[34px] font-bold text-[#1a1c1c] mb-2 leading-tight tracking-tight"><?php esc_html_e( 'Welcome Back', 'digital-library-membership' ); ?></h1>
 						<p class="text-[15px] text-[#5f5e60] leading-relaxed"><?php esc_html_e( 'Continue your journey through the curated archives.', 'digital-library-membership' ); ?></p>
@@ -1360,7 +1367,7 @@ class DLM_Public {
 				</div>
 
 				<!-- REGISTER PANEL -->
-				<div class="dlm-auth-panel" id="panel-register" style="display:none;">
+				<div class="dlm-auth-panel" id="panel-register" <?php echo ! $is_register ? 'style="display:none;"' : ''; ?>>
 					<header class="mb-6">
 						<h1 class="text-[28px] md:text-[34px] font-bold text-[#1a1c1c] mb-2 leading-tight tracking-tight"><?php esc_html_e( 'Create Account', 'digital-library-membership' ); ?></h1>
 						<p class="text-[15px] text-[#5f5e60] leading-relaxed"><?php esc_html_e( 'Join our digital library and unlock unlimited access.', 'digital-library-membership' ); ?></p>
